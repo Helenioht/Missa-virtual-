@@ -73,6 +73,10 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
      <input id="ritmoVoz" type="range" min="0.6" max="1.4" step="0.05" value="0.95" oninput="atualizarRitmo()">
     </div>
     <div>
+     <label for="tomVoz">Tom (<span id="valorTom">1.00</span>):</label><br>
+     <input id="tomVoz" type="range" min="0.7" max="1.3" step="0.05" value="1.00" oninput="atualizarTom()">
+    </div>
+    <div>
      <label for="dataEscolhida">Data da celebração:</label><br>
      <input id="dataEscolhida" type="date" onchange="carregarLiturgiaData()">
     </div>
@@ -157,6 +161,8 @@ const ORDEM_RITOS = [
   { id: 'rito-bencao', titulo: 'Ritos Finais — Bênção e Despedida' }
 ];
 
+const CHAVE_VOZ = 'missa_virtual_voz_v1';
+
 let vozesDisponiveis = [];
 let vozSelecionada = null;
 let filaLeitura = [];
@@ -168,29 +174,35 @@ function temFala() {
   return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 }
 
+function chaveDaVoz(v) {
+  return `${v.name} (${v.lang})`;
+}
+
 function carregarVozes() {
   if (!temFala()) return;
   const sel = document.getElementById('seletorVoz');
   const lista = speechSynthesis.getVoices();
   if (!lista || !lista.length) return;
 
-  vozesDisponiveis = lista;
-  const ptVozes = lista.filter(v => (v.lang || '').toLowerCase().startsWith('pt'));
-  const ordenadas = ptVozes.length ? [...ptVozes, ...lista.filter(v => !ptVozes.includes(v))] : lista;
+  const ptBr = lista.filter(v => (v.lang || '').toLowerCase() === 'pt-br');
+  const outrosPt = lista.filter(v => (v.lang || '').toLowerCase().startsWith('pt') && (v.lang || '').toLowerCase() !== 'pt-br');
+  const restantes = lista.filter(v => !(v.lang || '').toLowerCase().startsWith('pt'));
+  vozesDisponiveis = [...ptBr, ...outrosPt, ...restantes];
 
-  const anterior = sel.value;
   sel.innerHTML = '';
-  ordenadas.forEach((v, idx) => {
+  vozesDisponiveis.forEach((v, idx) => {
     const opt = document.createElement('option');
     opt.value = String(idx);
-    opt.textContent = `${v.name} (${v.lang})`;
+    opt.textContent = chaveDaVoz(v);
     sel.appendChild(opt);
   });
-  vozesDisponiveis = ordenadas;
 
-  if (anterior && vozesDisponiveis[Number(anterior)]) {
-    sel.value = anterior;
-    vozSelecionada = vozesDisponiveis[Number(anterior)];
+  const vozGuardada = localStorage.getItem(CHAVE_VOZ);
+  const idxGuardado = vozesDisponiveis.findIndex(v => chaveDaVoz(v) === vozGuardada);
+
+  if (idxGuardado >= 0) {
+    sel.value = String(idxGuardado);
+    vozSelecionada = vozesDisponiveis[idxGuardado];
   } else {
     sel.value = '0';
     vozSelecionada = vozesDisponiveis[0] || null;
@@ -200,6 +212,15 @@ function carregarVozes() {
 function aoTrocarVoz() {
   const idx = Number(document.getElementById('seletorVoz').value);
   vozSelecionada = vozesDisponiveis[idx] || null;
+  if (vozSelecionada) {
+    try {
+      localStorage.setItem(CHAVE_VOZ, chaveDaVoz(vozSelecionada));
+    } catch (_) {}
+  }
+  if (lendoSequencia && !pausadoManual) {
+    speechSynthesis.cancel();
+    falarProximoBloco();
+  }
 }
 
 function obterRitmo() {
@@ -208,6 +229,14 @@ function obterRitmo() {
 
 function atualizarRitmo() {
   document.getElementById('valorRitmo').textContent = `${obterRitmo().toFixed(2)}x`;
+}
+
+function obterTom() {
+  return Number(document.getElementById('tomVoz').value) || 1;
+}
+
+function atualizarTom() {
+  document.getElementById('valorTom').textContent = obterTom().toFixed(2);
 }
 
 function quebrarEmTrechos(texto, limite = 260) {
@@ -256,7 +285,7 @@ function falarProximoBloco() {
   utter.lang = (vozSelecionada && vozSelecionada.lang) || 'pt-BR';
   if (vozSelecionada) utter.voice = vozSelecionada;
   utter.rate = obterRitmo();
-  utter.pitch = 1;
+  utter.pitch = obterTom();
 
   utter.onstart = () => {
     document.getElementById('avatar').classList.add('talking');
@@ -321,6 +350,7 @@ if (temFala()) {
   speechSynthesis.onvoiceschanged = carregarVozes;
 }
 atualizarRitmo();
+atualizarTom();
 </script>
 <script>
 (function () {
