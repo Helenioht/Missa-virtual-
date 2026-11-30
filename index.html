@@ -410,35 +410,50 @@ atualizarRitmo();
   function normalizarRespostaAPI(json) {
     if (!json || typeof json !== 'object') return null;
 
-    const p1 = json.primeiraLeitura || json.leitura1 || json.firstReading || {};
-    const sl = json.salmo || json.psalm || {};
-    const p2 = json.segundaLeitura || json.leitura2 || json.secondReading || {};
-    const ev = json.evangelho || json.gospel || {};
+    const leituras = json.leituras || json.readings || {};
     const oracoes = json.oracoes || json.prayers || {};
+    const p1 = json.primeiraLeitura || json.leitura1 || json.firstReading || leituras.primeiraLeitura || leituras.primeira_leitura || {};
+    const sl = json.salmo || json.psalm || leituras.salmo || {};
+    const p2 = json.segundaLeitura || json.leitura2 || json.secondReading || leituras.segundaLeitura || leituras.segunda_leitura || {};
+    const ev = json.evangelho || json.gospel || leituras.evangelho || {};
 
     const extrairTexto = (obj) => {
-      if (!obj) return '';
+      if (obj == null) return '';
       if (typeof obj === 'string') return obj.trim();
-      if (Array.isArray(obj.texto)) return obj.texto.join('\n\n').trim();
-      return String(obj.texto || obj.text || obj.conteudo || '').trim();
+      if (typeof obj === 'number') return String(obj);
+      if (Array.isArray(obj)) {
+        return obj.map(item => {
+          if (typeof item === 'string') return item;
+          if (!item || typeof item !== 'object') return '';
+          return String(item.texto || item.text || item.conteudo || item.content || item.versiculo || '').trim();
+        }).filter(Boolean).join('\n\n').trim();
+      }
+      const partes = obj.textos || obj.versiculos || obj.conteudo || obj.texto || obj.text || obj.content;
+      if (Array.isArray(partes)) return extrairTexto(partes);
+      if (partes && typeof partes === 'object') return extrairTexto(partes);
+      return String(partes || '').trim();
     };
 
     const extrairRef = (obj, padrao) => {
-      if (!obj || typeof obj === 'string') return padrao;
-      return String(obj.referencia || obj.ref || obj.titulo || padrao).trim();
+      if (!obj) return padrao;
+      if (typeof obj === 'string') return padrao;
+      if (Array.isArray(obj)) {
+        const primeiro = obj.find(x => x && typeof x === 'object') || {};
+        return String(primeiro.referencia || primeiro.ref || primeiro.titulo || primeiro.citacao || padrao).trim();
+      }
+      return String(obj.referencia || obj.ref || obj.titulo || obj.citacao || obj.referenciaBiblica || padrao).trim();
     };
 
     const texto1 = extrairTexto(p1);
     const textoSalmo = extrairTexto(sl);
     const texto2 = extrairTexto(p2);
     const textoEv = extrairTexto(ev);
-
     if (!texto1 && !textoSalmo && !textoEv) return null;
 
     return {
-      titulo: json.liturgia || json.titulo || json.celebracao || '',
-      cor: json.cor || json.corLiturgica || '',
-      coleta: String(oracoes.coleta || json.coleta || '').trim(),
+      titulo: json.liturgia || json.titulo || json.celebracao || json.nome || '',
+      cor: json.cor || json.corLiturgica || json.cor_liturgica || '',
+      coleta: extrairTexto(oracoes.coleta || json.coleta),
       primeiraLeituraRef: extrairRef(p1, 'Primeira Leitura'),
       primeiraLeituraTexto: texto1,
       salmoRef: extrairRef(sl, 'Salmo Responsorial'),
@@ -447,15 +462,17 @@ atualizarRitmo();
       segundaLeituraTexto: texto2 || 'Não há segunda leitura nesta celebração.',
       evangelhoRef: extrairRef(ev, 'Evangelho'),
       evangelhoTexto: textoEv,
-      oferendas: String(oracoes.oferendas || json.oferendas || '').trim(),
-      posComunhao: String(oracoes.posComunhao || json.posComunhao || '').trim()
+      oferendas: extrairTexto(oracoes.oferendas || json.oferendas),
+      posComunhao: extrairTexto(oracoes.comunhao || oracoes.posComunhao || json.posComunhao)
     };
   }
 
   async function buscarNaAPI(dataIso) {
+    const [ano, mes, dia] = dataIso.split('-');
     const endpoints = [
-      `https://api-liturgia-diaria.vercel.app/?date=${encodeURIComponent(dataIso)}`,
-      `https://liturgia.up.railway.app/v2/${encodeURIComponent(dataIso)}`
+      `https://liturgia.up.railway.app/v2/?dia=${dia}&mes=${mes}&ano=${ano}`,
+      `https://liturgia.up.railway.app/v2/${dia}-${mes}`,
+      `https://api-liturgia-diaria.vercel.app/?date=${encodeURIComponent(dataIso)}`
     ];
 
     for (const url of endpoints) {
@@ -491,7 +508,7 @@ atualizarRitmo();
       salvarCache(dataIso, dadosRede);
       aplicarDadosLiturgicos(dadosRede, 'Liturgia atualizada online');
     } else if (!entradaCache || !entradaCache.dados) {
-      elInfo.textContent = 'Sem conexão ou resposta da API no momento; exibindo textos base.';
+      elInfo.textContent = 'Não foi possível obter as leituras online. Verifique a conexão e tente Atualizar agora.';
     } else {
       elInfo.textContent = 'Sem conexão com a API agora; mantendo versão salva localmente.';
     }
