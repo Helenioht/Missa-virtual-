@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#182b25">
+<title>Missa Virtual Completa</title>
+<style>
+:root{--bg:#101b18;--panel:#1b2b25;--gold:#d8bd78;--cream:#f6f0df;--muted:#c7c0ad}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#0d1714,#20372d);color:var(--cream);font:16px/1.55 Georgia,serif}
+header{text-align:center;padding:24px 16px 18px;border-bottom:1px solid #ffffff20;background:#0b1512aa}
+header .cross{font-size:32px;color:var(--gold)}
+h1{margin:4px 0;color:var(--gold);font-size:clamp(24px,5vw,40px)}
+header p{margin:4px;color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:20px;display:grid;gap:18px}
+.card{background:#1b2b25ed;border:1px solid #d8bd7840;border-radius:18px;padding:20px;box-shadow:0 12px 30px #0004}
+h2{color:var(--gold);margin:0 0 10px;font-size:22px}
+h3{color:#e5ce8e;margin:14px 0 6px;font-size:18px}
+.meta{color:var(--muted);font-size:14px}
+.avatar-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.avatar{width:140px;height:160px;border-radius:48% 48% 20% 20%;background:linear-gradient(#eee3cb 0 35%,#6c2528 36% 100%);position:relative;display:grid;place-items:start center;border:3px solid var(--gold);flex:none;overflow:hidden}
+.avatar:before{content:"";position:absolute;top:8px;width:78px;height:28px;border-radius:50% 50% 20% 20%;background:#e8e1d1;z-index:2}
+.avatar:after{content:"✝";position:absolute;top:98px;color:var(--gold);font-size:28px}
+.avatar .face{position:absolute;top:26px;width:64px;height:74px;border-radius:48%;background:#c98f69;border:2px solid #714d3c;z-index:1}
+.face:before{content:"";position:absolute;top:28px;left:12px;width:7px;height:4px;border-radius:50%;background:#34251e;box-shadow:29px 0 #34251e}
+.face:after{content:"";position:absolute;top:47px;left:26px;width:12px;height:5px;border-radius:50%;background:#713c36}
+.face i,.face b{position:absolute;top:34px;left:8px;width:19px;height:10px;border-top:4px solid #eee;border-radius:50%}
+.face b{left:36px}
+.face em{position:absolute;top:41px;left:23px;width:17px;height:17px;border-right:3px solid #855d48;border-radius:50%}
+.avatar.talking .face:after{animation:mouth .22s infinite alternate}
+@keyframes mouth{from{height:3px;width:10px}to{height:12px;width:14px;left:25px}}
+.avatar .stole{position:absolute;top:90px;width:20px;height:68px;background:var(--gold);transform:rotate(15deg);z-index:2}
+.speech{flex:1;min-width:240px}
+.controls,.grid-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+label{font-size:14px;color:var(--muted)}
+select,input[type="date"],input[type="range"]{padding:8px 10px;border-radius:10px;background:#f6f0df;color:#182b25;border:0;max-width:100%}
+button{border:0;border-radius:30px;padding:11px 16px;background:var(--gold);color:#17231d;font-weight:bold;font-size:14px;cursor:pointer}
+button.secondary{background:#355344;color:#fff;border:1px solid #8da995}
+button:focus{outline:3px solid #fff;outline-offset:2px}
+.reading{white-space:pre-wrap}
+.citation{color:var(--gold);font-weight:bold}
+.prayer{text-align:center;font-style:italic;color:#eee2c4}
+.reflection-box{margin-top:18px;padding:16px;border:1px solid #d8bd7860;border-radius:14px;background:#14231e}
+.reflection-box h3{margin-top:0}
+.reflection-box .reading{max-height:360px;overflow:auto;padding-right:6px}
+
+footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+ <div class="cross">✝</div>
+ <h1>Missa Virtual Completa</h1>
+ <p>Acompanhamento litúrgico em ordem com leitura em voz alta</p>
+ <p id="dataLiturgica" class="citation"></p>
+</header>
+<main>
+<section class="card" id="sec-controle">
+ <h2>Controle de Celebração e Voz</h2>
+ <div class="avatar-wrap">
+  <div class="avatar" id="avatar" role="img" aria-label="Avatar ilustrado de celebrante"><span class="stole"></span><span class="face"><i></i><b></b><em></em></span></div>
+  <div class="speech">
+   <p id="statusLeitura" class="meta">Pronto para iniciar a leitura completa da celebração.</p>
+   <div class="controls">
+    <button type="button" onclick="lerMissaCompleta()">▶ Ler Missa inteira</button>
+    <button type="button" class="secondary" onclick="pausarRetomar()">⏸ Pausar / Continuar</button>
+    <button type="button" class="secondary" onclick="pararFala()">■ Parar</button>
+   </div>
+   <div class="grid-controls">
+    <div>
+     <label for="seletorVoz">Voz:</label><br>
+     <select id="seletorVoz" onchange="aoTrocarVoz()"></select>
+    </div>
+    <div>
+     <label for="ritmoVoz">Ritmo (<span id="valorRitmo">0.95x</span>):</label><br>
+     <input id="ritmoVoz" type="range" min="0.6" max="1.4" step="0.05" value="0.95" oninput="atualizarRitmo()">
+    </div>
+    <div>
+     <label for="dataEscolhida">Data da celebração:</label><br>
+     <input id="dataEscolhida" type="date" onchange="carregarLiturgiaData()">
+    </div>
+    <div>
+     <br>
+     <button type="button" class="secondary" onclick="carregarLiturgiaData(true)">↻ Atualizar agora</button>
+    </div>
+   </div>
+   <p id="infoLiturgia" class="meta"></p>
+  </div>
+ </div>
+</section>
+
+<section class="card" data-rito="Ritos Iniciais">
+ <h2>1. Ritos Iniciais</h2>
+ <h3>Acolhida e Saudação</h3>
+ <div class="reading" id="rito-acolhida">Reunimo-nos em nome do Pai, do Filho e do Espírito Santo. A graça e a paz de Deus estejam conosco. Preparemos o coração para escutar a Palavra e celebrar este momento de oração.</div>
+ <h3>Ato Penitencial</h3>
+ <div class="reading" id="rito-penitencial">Reconheçamos com humildade nossas falhas, omissões e limitações diante de Deus e dos irmãos, pedindo misericórdia para caminhar com sinceridade.</div>
+ <h3>Glória a Deus</h3>
+ <div class="reading" id="rito-gloria">Louvamos a Deus nas alturas, bendizemos a sua glória e agradecemos pelo dom da vida, da paz e da salvação oferecida a toda a humanidade.</div>
+ <h3>Oração do Dia (Coleta)</h3>
+ <p class="citation" id="ref-coleta">Oração da celebração</p>
+ <div class="reading" id="rito-coleta">Ó Deus, orientai nossos passos e pensamentos segundo a vossa vontade, para que possamos responder ao vosso chamado com fidelidade e amor.</div>
+</section>
+
+<section class="card" data-rito="Liturgia da Palavra">
+ <h2>2. Liturgia da Palavra</h2>
+ <h3>Primeira Leitura</h3>
+ <p class="citation" id="ref-leitura1">Leitura do dia</p>
+ <div class="reading" id="rito-leitura1">A escuta da Palavra desperta a fé e convida a testemunhar o amor de Deus nas escolhas cotidianas.</div>
+ <h3>Salmo Responsorial</h3>
+ <p class="citation" id="ref-salmo">Salmo do dia</p>
+ <div class="reading" id="rito-salmo">A criação inteira proclama a grandeza do Senhor e anuncia suas obras em todo o tempo.</div>
+ <h3>Segunda Leitura</h3>
+ <p class="citation" id="ref-leitura2">Quando prevista na celebração</p>
+ <div class="reading" id="rito-leitura2">Nesta data, a liturgia concentra-se na primeira leitura, no salmo e no Evangelho.</div>
+ <h3>Aclamação ao Evangelho</h3>
+ <div class="reading" id="rito-aclamacao">Aleluia. Disponhamos o coração para acolher a Palavra que ilumina o caminho e orienta a nossa resposta a Cristo.</div>
+ <h3>Evangelho</h3>
+ <p class="citation" id="ref-evangelho">Evangelho do dia</p>
+ <div class="reading" id="rito-evangelho">Jesus passa ao encontro de pessoas em seu trabalho diário e faz um convite direto para segui-lo e participar de sua missão.</div>
+ <h3>Homilia / Reflexão breve</h3>
+ <div class="reading" id="rito-homilia">Seguir o Senhor pede desapego do que nos prende — como medos, mágoas e comodismo — e coragem para agir com caridade e simplicidade no dia a dia.</div>
+ <div class="reflection-box">
+  <h3>Comentário do Evangelho — reflexão opcional (aprox. 10 minutos)</h3>
+  <p class="meta">Uma meditação mais longa para escutar com calma, rezar e levar a mensagem do Evangelho para a vida. Não faz parte da leitura automática da missa.</p>
+  <div class="reading" id="comentario-longo">Selecione ou atualize a data da celebração para preparar a reflexão do Evangelho.</div>
+  <div class="controls">
+   <button type="button" onclick="ouvirComentarioLongo()">▶ Ouvir reflexão de 10 minutos</button>
+   <button type="button" class="secondary" onclick="pararFala()">■ Parar</button>
+  </div>
+ </div>
+</section>
+
+<section class="card" data-rito="Liturgia Eucarística">
+ <h2>3. Liturgia Eucarística</h2>
+ <h3>Preparação das Oferendas</h3>
+ <div class="reading" id="rito-oferendas">Apresentamos a Deus os frutos do trabalho e da vida, pedindo que nossa entrega seja acolhida com espírito sincero.</div>
+ <h3>Oração Eucarística e Aclamação</h3>
+ <div class="reading" id="rito-eucaristica">Demos graças ao Senhor nosso Deus. Santo é o Senhor, Deus do universo. Anunciamos e proclamamos a memória da entrega de Cristo por nós.</div>
+ <h3>Rito da Comunhão</h3>
+ <div class="reading" id="rito-comunhao">Unidos como filhos e filhas de Deus, rezamos pedindo o pão de cada dia, o perdão mútuo e a paz, preparando-nos para a comunhão espiritual.</div>
+</section>
+
+<section class="card" data-rito="Ritos Finais">
+ <h2>4. Ritos Finais</h2>
+ <h3>Oração depois da Comunhão</h3>
+ <div class="reading" id="rito-pos-comunhao">Senhor, que o alimento espiritual recebido fortaleça a nossa fé e nos ajude a viver em comunhão.</div>
+ <h3>Bênção e Despedida</h3>
+ <div class="reading" id="rito-bencao">Que o Senhor nos abençoe e nos guarde, conceda paz ao nosso coração e nos envie a viver o Evangelho. Amém. Em nome do Pai, do Filho e do Espírito Santo. Amém. Ide em paz, e que o Senhor nos acompanhe.</div>
+</section>
+</main>
+<footer>Missa Virtual Completa · Estrutura de oração e leitura em voz alta</footer>
+<script>
+const ORDEM_RITOS = [
+  { id: 'rito-acolhida', titulo: 'Ritos Iniciais — Acolhida' },
+  { id: 'rito-penitencial', titulo: 'Ritos Iniciais — Ato Penitencial' },
+  { id: 'rito-gloria', titulo: 'Ritos Iniciais — Glória' },
+  { id: 'rito-coleta', titulo: 'Ritos Iniciais — Oração do Dia' },
+  { id: 'rito-leitura1', titulo: 'Liturgia da Palavra — Primeira Leitura' },
+  { id: 'rito-salmo', titulo: 'Liturgia da Palavra — Salmo Responsorial' },
+  { id: 'rito-leitura2', titulo: 'Liturgia da Palavra — Segunda Leitura' },
+  { id: 'rito-aclamacao', titulo: 'Liturgia da Palavra — Aclamação ao Evangelho' },
+  { id: 'rito-evangelho', titulo: 'Liturgia da Palavra — Evangelho' },
+  { id: 'rito-homilia', titulo: 'Liturgia da Palavra — Homilia / Reflexão' },
+  { id: 'rito-oferendas', titulo: 'Liturgia Eucarística — Oferendas' },
+  { id: 'rito-eucaristica', titulo: 'Liturgia Eucarística — Oração Eucarística' },
+  { id: 'rito-comunhao', titulo: 'Liturgia Eucarística — Comunhão' },
+  { id: 'rito-pos-comunhao', titulo: 'Ritos Finais — Pós-Comunhão' },
+  { id: 'rito-bencao', titulo: 'Ritos Finais — Bênção e Despedida' }
+];
+
+let vozesDisponiveis = [];
+let vozSelecionada = null;
+let filaLeitura = [];
+let indiceLeitura = 0;
+let lendoSequencia = false;
+let pausadoManual = false;
+
+function temFala() {
+  return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+}
+
+function carregarVozes() {
+  if (!temFala()) return;
+  const sel = document.getElementById('seletorVoz');
+  const lista = speechSynthesis.getVoices();
+  if (!lista || !lista.length) return;
+
+  const ptVozes = lista.filter(v => (v.lang || '').toLowerCase().startsWith('pt'));
+  const base = ptVozes.length ? [...ptVozes, ...lista.filter(v => !ptVozes.includes(v))] : [...lista];
+  // Os navegadores não informam o gênero da voz; priorizamos nomes masculinos conhecidos.
+  const padraoMasculino = /(male|mascul|antonio|ant[oô]nio|daniel|david|ricardo|lucas|jo[aã]o|felipe|bruno|paulo|carlos|miguel|jorge|pedro|tiago|thiago|marcos|guilherme|henrique|rafael|andrew|alex|guy|james|fred)/i;
+  const masculinasProvaveis = base.filter(v => padraoMasculino.test(v.name || ''));
+  const ordenadas = [...masculinasProvaveis, ...base.filter(v => !masculinasProvaveis.includes(v))];
+
+  const vozAnterior = vozSelecionada && vozSelecionada.voiceURI;
+  const anterior = vozAnterior ? ordenadas.findIndex(v => v.voiceURI === vozAnterior) : -1;
+  sel.innerHTML = '';
+  ordenadas.forEach((v, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = `${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+  vozesDisponiveis = ordenadas;
+
+  if (anterior >= 0) {
+    sel.value = String(anterior);
+    vozSelecionada = vozesDisponiveis[anterior];
+  } else {
+    sel.value = '0';
+    vozSelecionada = vozesDisponiveis[0] || null;
+  }
+}
+
+function aoTrocarVoz() {
+  const idx = Number(document.getElementById('seletorVoz').value);
+  vozSelecionada = vozesDisponiveis[idx] || null;
+}
+
+function obterRitmo() {
+  return Number(document.getElementById('ritmoVoz').value) || 0.95;
+}
+
+function atualizarRitmo() {
+  document.getElementById('valorRitmo').textContent = `${obterRitmo().toFixed(2)}x`;
+}
+
+function quebrarEmTrechos(texto, limite = 260) {
+  const limpo = (texto || '').replace(/\s+/g, ' ').trim();
+  if (!limpo) return [];
+  const sentencas = limpo.match(/[^.!?]+[.!?]*\s*/g) || [limpo];
+  const blocos = [];
+  let atual = '';
+
+  for (const s of sentencas) {
+    if ((atual + s).length > limite && atual.trim()) {
+      blocos.push(atual.trim());
+      atual = s;
+    } else {
+      atual += s;
+    }
+  }
+  if (atual.trim()) blocos.push(atual.trim());
+  return blocos;
+}
+
+function montarFilaCompleta() {
+  const fila = [];
+  for (const item of ORDEM_RITOS) {
+    const el = document.getElementById(item.id);
+    if (!el) continue;
+    const pedacos = quebrarEmTrechos(el.innerText);
+    for (const p of pedacos) {
+      fila.push({ titulo: item.titulo, texto: p, alvoId: item.id });
+    }
+  }
+  return fila;
+}
+
+function falarProximoBloco() {
+  if (!lendoSequencia || pausadoManual) return;
+  if (indiceLeitura >= filaLeitura.length) {
+    lendoSequencia = false;
+    document.getElementById('avatar').classList.remove('talking');
+    document.getElementById('statusLeitura').textContent = 'Leitura completa da celebração concluída.';
+    return;
+  }
+
+  const passo = filaLeitura[indiceLeitura];
+  const utter = new SpeechSynthesisUtterance(passo.texto);
+  utter.lang = (vozSelecionada && vozSelecionada.lang) || 'pt-BR';
+  if (vozSelecionada) utter.voice = vozSelecionada;
+  utter.rate = obterRitmo();
+  utter.pitch = 0.9; // Tom um pouco mais grave para favorecer uma sonoridade masculina
+
+  utter.onstart = () => {
+    document.getElementById('avatar').classList.add('talking');
+    document.getElementById('statusLeitura').textContent = `Lendo (${indiceLeitura + 1}/${filaLeitura.length}): ${passo.titulo}`;
+  };
+
+  utter.onend = () => {
+    indiceLeitura += 1;
+    falarProximoBloco();
+  };
+
+  utter.onerror = () => {
+    indiceLeitura += 1;
+    falarProximoBloco();
+  };
+
+  speechSynthesis.speak(utter);
+}
+
+function lerMissaCompleta() {
+  if (!temFala()) {
+    document.getElementById('statusLeitura').textContent = 'Síntese de voz não disponível neste navegador.';
+    return;
+  }
+  speechSynthesis.cancel();
+  pausadoManual = false;
+  filaLeitura = montarFilaCompleta();
+  indiceLeitura = 0;
+  lendoSequencia = filaLeitura.length > 0;
+  if (!lendoSequencia) {
+    document.getElementById('statusLeitura').textContent = 'Não há textos para leitura.';
+    return;
+  }
+  falarProximoBloco();
+}
+
+function pausarRetomar() {
+  if (!temFala() || !lendoSequencia) return;
+  if (!pausadoManual) {
+    speechSynthesis.pause();
+    pausadoManual = true;
+    document.getElementById('avatar').classList.remove('talking');
+    document.getElementById('statusLeitura').textContent = 'Leitura pausada.';
+  } else {
+    pausadoManual = false;
+    speechSynthesis.resume();
+    document.getElementById('avatar').classList.add('talking');
+    falarProximoBloco();
+  }
+}
+
+function pararFala() {
+  lendoSequencia = false;
+  pausadoManual = false;
+  if (temFala()) speechSynthesis.cancel();
+  document.getElementById('avatar').classList.remove('talking');
+  document.getElementById('statusLeitura').textContent = 'Leitura interrompida.';
+}
+
+if (temFala()) {
+  carregarVozes();
+  speechSynthesis.onvoiceschanged = carregarVozes;
+}
+atualizarRitmo();
+</script>
+<script>
+function montarComentarioEvangelho() {
+  const referencia = document.getElementById('ref-evangelho').textContent.trim();
+  const evangelho = document.getElementById('rito-evangelho').innerText.trim();
+  const resumo = evangelho && !/selecione|não foi possível|sem conexão/i.test(evangelho)
+    ? evangelho.slice(0, 900)
+    : 'A Palavra de Jesus nos convida a confiar em Deus, amar o próximo e transformar a fé em atitudes concretas.';
+  const blocos = [
+`Irmãos e irmãs, vamos reservar este momento para acolher o Evangelho com serenidade. A passagem proclamada hoje, ${referencia || 'o Evangelho do dia'}, não é apenas uma lembrança de algo que aconteceu há muito tempo. É Palavra viva, que nos alcança no lugar em que estamos, com nossas alegrias, preocupações, esperanças e dificuldades. Escutemos novamente o coração desta mensagem: ${resumo}`,
+`Antes de procurar uma explicação complicada, façamos silêncio por alguns instantes. O que mais chamou nossa atenção nesta passagem? Uma palavra, um gesto de Jesus, uma atitude de algum personagem, uma pergunta ou até uma dificuldade de compreender? Não precisamos ter respostas imediatas. A oração começa quando permitimos que a Palavra encontre espaço dentro de nós.`,
+`O Evangelho nos apresenta um Deus que não permanece distante da vida humana. Jesus se aproxima das pessoas, enxerga suas necessidades e revela que cada pessoa tem valor. Por isso, a primeira pergunta para nossa reflexão é simples: tenho reconhecido a presença de Deus nas situações comuns do meu dia? Talvez no trabalho, em casa, numa conversa difícil, numa tarefa repetida ou no encontro com alguém que precisa de atenção.`,
+`A fé não deve ficar limitada às palavras que pronunciamos ou aos momentos em que estamos na igreja. Ela precisa iluminar nossas escolhas. Ser cristão é permitir que o modo de agir de Jesus inspire nosso modo de tratar as pessoas. Isso aparece em atitudes pequenas: escutar sem interromper, responder sem agressividade, cumprir uma responsabilidade, pedir perdão, repartir o que temos e não humilhar quem pensa diferente.`,
+`Pensemos agora em nossas relações familiares. Às vezes, demonstramos paciência com pessoas de fora e perdemos a serenidade justamente com quem está mais perto. O Evangelho nos chama a começar a mudança dentro de casa. Uma palavra respeitosa, um gesto de carinho, a disposição de ajudar e a coragem de reconhecer um erro podem abrir caminhos de reconciliação. Não se trata de uma vida sem conflitos, mas de não permitir que o orgulho tenha a última palavra.`,
+`Também somos convidados a olhar para quem sofre. Há pessoas próximas que carregam solidão, luto, enfermidade, desemprego, medo ou falta de esperança. Nem sempre poderemos resolver seus problemas, mas podemos oferecer presença, escuta e solidariedade. Muitas vezes, o primeiro sinal de que alguém não está sozinho é encontrar outra pessoa disposta a caminhar ao seu lado.`,
+`A passagem de hoje também nos ajuda a examinar o nosso coração. Quais preocupações têm ocupado espaço demais dentro de nós? Que ressentimentos continuamos alimentando? Existe alguma atitude que sabemos ser necessária, mas estamos adiando? A Palavra não vem para nos esmagar com culpa. Ela nos chama à conversão, que é um caminho possível, feito de passos sinceros e perseverantes.`,
+`Converter-se não significa tornar-se perfeito de uma hora para outra. Significa voltar o coração para Deus e recomeçar quantas vezes forem necessárias. Podemos começar com uma decisão concreta: procurar alguém para fazer as pazes, abandonar uma palavra ofensiva, dedicar alguns minutos à oração, agir com honestidade numa situação difícil ou ajudar discretamente quem precisa.`,
+`A oração verdadeira também nos ensina a confiar. Confiar não é imaginar que tudo acontecerá exatamente como desejamos. É acreditar que Deus permanece conosco mesmo quando não entendemos os acontecimentos. Podemos apresentar ao Senhor nossas dúvidas sem fingimento. Podemos pedir força para atravessar o que não conseguimos mudar e sabedoria para reconhecer aquilo que depende de nossa responsabilidade.`,
+`Neste momento, recordemos as pessoas que fazem parte de nossa vida. Apresentemos a Deus nossa família, nossos amigos, aqueles com quem convivemos e também as pessoas com quem temos dificuldade. Peçamos que o Senhor cure as feridas, fortaleça os que estão cansados e nos dê um coração capaz de compreender antes de julgar.`,
+`A mensagem do Evangelho precisa tornar-se uma escolha para hoje. Não precisamos assumir promessas grandiosas que logo serão esquecidas. Escolhamos uma atitude possível e verdadeira. Talvez seja telefonar para alguém, ajudar numa tarefa, visitar uma pessoa, controlar a impaciência ou reservar um momento para ler novamente a Palavra. O importante é que a escuta produza um fruto concreto.`,
+`Quando a celebração terminar, a missão continua. Levaremos conosco aquilo que escutamos e procuraremos viver a fé no ambiente em que estamos. A paz de Cristo não é fuga do mundo; é força para participar dele com bondade, justiça, responsabilidade e esperança. Cada gesto de amor, mesmo pequeno e escondido, pode tornar a vida de alguém um pouco mais leve.`,
+`Vamos concluir esta reflexão em oração. Senhor Jesus, obrigado por tua Palavra. Abre nossos ouvidos para escutar, nossa inteligência para compreender e nosso coração para acolher. Ajuda-nos a reconhecer o que precisa mudar em nossa vida. Dá-nos coragem para praticar o bem, humildade para pedir perdão e generosidade para servir. Acompanha as famílias, consola os que sofrem e fortalece todos os que procuram caminhar na fé.`,
+`Que a mensagem deste Evangelho permaneça conosco ao longo do dia. Que nossas palavras transmitam respeito, que nossas decisões sejam guiadas pela verdade e que nossas atitudes revelem a caridade. Maria, Mãe de Jesus, ensina-nos a acolher a Palavra e a colocá-la em prática. Amém.`
+  ];
+  return blocos.join('\n\n');
+}
+
+function ouvirComentarioLongo() {
+  if (!temFala()) {
+    document.getElementById('statusLeitura').textContent = 'Síntese de voz não disponível neste navegador.';
+    return;
+  }
+  const texto = montarComentarioEvangelho();
+  document.getElementById('comentario-longo').textContent = texto;
+  speechSynthesis.cancel();
+  pausadoManual = false;
+  filaLeitura = quebrarEmTrechos(texto, 220).map(texto => ({
+    titulo: 'Comentário do Evangelho — reflexão',
+    texto,
+    alvoId: 'comentario-longo'
+  }));
+  indiceLeitura = 0;
+  lendoSequencia = filaLeitura.length > 0;
+  falarProximoBloco();
+}
+
+(function () {
+  const CHAVE_CACHE = 'missa_virtual_liturgia_v1';
+  const inputData = document.getElementById('dataEscolhida');
+  const elDataLit = document.getElementById('dataLiturgica');
+  const elInfo = document.getElementById('infoLiturgia');
+
+  function hojeISO() {
+    const agora = new Date();
+    const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  function formatarDataBR(iso) {
+    if (!iso) return '';
+    const d = new Date(iso + 'T12:00:00');
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('pt-BR', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  function lerCache() {
+    try {
+      return JSON.parse(localStorage.getItem(CHAVE_CACHE) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function salvarCache(dataIso, dados) {
+    try {
+      const mapa = lerCache();
+      mapa[dataIso] = { salvoEm: Date.now(), dados };
+      localStorage.setItem(CHAVE_CACHE, JSON.stringify(mapa));
+    } catch (_) {
+      // Ignora erro de armazenamento local cheio ou bloqueado
+    }
+  }
+
+  function aplicarDadosLiturgicos(dados, origemMsg) {
+    if (!dados) return;
+
+    if (dados.coleta) {
+      document.getElementById('rito-coleta').textContent = dados.coleta;
+    }
+    if (dados.primeiraLeituraRef) {
+      document.getElementById('ref-leitura1').textContent = dados.primeiraLeituraRef;
+    }
+    if (dados.primeiraLeituraTexto) {
+      document.getElementById('rito-leitura1').textContent = dados.primeiraLeituraTexto;
+    }
+    if (dados.salmoRef) {
+      document.getElementById('ref-salmo').textContent = dados.salmoRef;
+    }
+    if (dados.salmoTexto) {
+      document.getElementById('rito-salmo').textContent = dados.salmoTexto;
+    }
+    if (dados.segundaLeituraRef) {
+      document.getElementById('ref-leitura2').textContent = dados.segundaLeituraRef;
+    }
+    if (dados.segundaLeituraTexto) {
+      document.getElementById('rito-leitura2').textContent = dados.segundaLeituraTexto;
+    }
+    if (dados.evangelhoRef) {
+      document.getElementById('ref-evangelho').textContent = dados.evangelhoRef;
+    }
+    if (dados.evangelhoTexto) {
+      document.getElementById('rito-evangelho').textContent = dados.evangelhoTexto;
+    }
+    if (dados.oferendas) {
+      document.getElementById('rito-oferendas').textContent = dados.oferendas;
+    }
+    if (dados.posComunhao) {
+      document.getElementById('rito-pos-comunhao').textContent = dados.posComunhao;
+    }
+
+    document.getElementById('comentario-longo').textContent = montarComentarioEvangelho();
+
+    const tituloCeleb = dados.titulo ? ` · ${dados.titulo}` : '';
+    const corLit = dados.cor ? ` · Cor: ${dados.cor}` : '';
+    elInfo.textContent = `${origemMsg}${tituloCeleb}${corLit}`;
+  }
+
+  function normalizarRespostaAPI(json) {
+    if (!json || typeof json !== 'object') return null;
+
+    const leituras = json.leituras || json.readings || {};
+    const oracoes = json.oracoes || json.prayers || {};
+    const p1 = json.primeiraLeitura || json.leitura1 || json.firstReading || leituras.primeiraLeitura || leituras.primeira_leitura || {};
+    const sl = json.salmo || json.psalm || leituras.salmo || {};
+    const p2 = json.segundaLeitura || json.leitura2 || json.secondReading || leituras.segundaLeitura || leituras.segunda_leitura || {};
+    const ev = json.evangelho || json.gospel || leituras.evangelho || {};
+
+    // Remove números de notas de rodapé e marcas de versículos que
+    // aparecem colados às palavras no texto fornecido pela fonte.
+    const limparTextoLeitura = (valor) => String(valor || '')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')
+      .replace(/(?<=[A-Za-zÀ-ÿ])[0-9]+/g, '')
+      .replace(/[0-9]+(?=[A-Za-zÀ-ÿ])/g, '')
+      .replace(/(^|\n)([\t ]*)[0-9]{1,3}[.)]?[\t ]*(?=[A-Za-zÀ-ÿ])/g, '$1$2')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+
+    const extrairTexto = (obj) => {
+      if (obj == null) return '';
+      if (typeof obj === 'string') return limparTextoLeitura(obj);
+      if (typeof obj === 'number') return String(obj);
+      if (Array.isArray(obj)) {
+        return limparTextoLeitura(obj.map(item => {
+          if (typeof item === 'string') return item;
+          if (!item || typeof item !== 'object') return '';
+          return String(item.texto || item.text || item.conteudo || item.content || item.versiculo || '').trim();
+        }).filter(Boolean).join('\n\n'));
+      }
+      const partes = obj.textos || obj.versiculos || obj.conteudo || obj.texto || obj.text || obj.content;
+      if (Array.isArray(partes)) return limparTextoLeitura(extrairTexto(partes));
+      if (partes && typeof partes === 'object') return limparTextoLeitura(extrairTexto(partes));
+      return limparTextoLeitura(partes || '');
+    };
+
+    const extrairRef = (obj, padrao) => {
+      if (!obj) return padrao;
+      if (typeof obj === 'string') return padrao;
+      if (Array.isArray(obj)) {
+        const primeiro = obj.find(x => x && typeof x === 'object') || {};
+        return String(primeiro.referencia || primeiro.ref || primeiro.titulo || primeiro.citacao || padrao).trim();
+      }
+      return String(obj.referencia || obj.ref || obj.titulo || obj.citacao || obj.referenciaBiblica || padrao).trim();
+    };
+
+    const texto1 = extrairTexto(p1);
+    const textoSalmo = extrairTexto(sl);
+    const texto2 = extrairTexto(p2);
+    const textoEv = extrairTexto(ev);
+    if (!texto1 && !textoSalmo && !textoEv) return null;
+
+    return {
+      titulo: json.liturgia || json.titulo || json.celebracao || json.nome || '',
+      cor: json.cor || json.corLiturgica || json.cor_liturgica || '',
+      coleta: extrairTexto(oracoes.coleta || json.coleta),
+      primeiraLeituraRef: extrairRef(p1, 'Primeira Leitura'),
+      primeiraLeituraTexto: texto1,
+      salmoRef: extrairRef(sl, 'Salmo Responsorial'),
+      salmoTexto: textoSalmo,
+      segundaLeituraRef: texto2 ? extrairRef(p2, 'Segunda Leitura') : 'Não prevista nesta celebração',
+      segundaLeituraTexto: texto2 || 'Não há segunda leitura nesta celebração.',
+      evangelhoRef: extrairRef(ev, 'Evangelho'),
+      evangelhoTexto: textoEv,
+      oferendas: extrairTexto(oracoes.oferendas || json.oferendas),
+      posComunhao: extrairTexto(oracoes.comunhao || oracoes.posComunhao || json.posComunhao)
+    };
+  }
+
+  async function buscarNaAPI(dataIso) {
+    const [ano, mes, dia] = dataIso.split('-');
+    const endpoints = [
+      `https://liturgia.up.railway.app/v2/?dia=${dia}&mes=${mes}&ano=${ano}`,
+      `https://liturgia.up.railway.app/v2/${dia}-${mes}`,
+      `https://api-liturgia-diaria.vercel.app/?date=${encodeURIComponent(dataIso)}`
+    ];
+
+    for (const url of endpoints) {
+      try {
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) continue;
+        const json = await resp.json();
+        const normalizado = normalizarRespostaAPI(json);
+        if (normalizado) return normalizado;
+      } catch (_) {
+        // Tenta o próximo endpoint disponível
+      }
+    }
+    return null;
+  }
+
+  window.carregarLiturgiaData = async function (forcarRede = false) {
+    const dataIso = inputData.value || hojeISO();
+    inputData.value = dataIso;
+    elDataLit.textContent = formatarDataBR(dataIso);
+
+    const cacheMapa = lerCache();
+    const entradaCache = cacheMapa[dataIso];
+
+    if (!forcarRede && entradaCache && entradaCache.dados) {
+      aplicarDadosLiturgicos(entradaCache.dados, 'Liturgia carregada do cache local');
+    } else {
+      elInfo.textContent = 'Consultando liturgia para a data selecionada...';
+    }
+
+    const dadosRede = await buscarNaAPI(dataIso);
+    if (dadosRede) {
+      salvarCache(dataIso, dadosRede);
+      aplicarDadosLiturgicos(dadosRede, 'Liturgia atualizada online');
+    } else if (!entradaCache || !entradaCache.dados) {
+      elInfo.textContent = 'Não foi possível obter as leituras online. Verifique a conexão e tente Atualizar agora.';
+    } else {
+      elInfo.textContent = 'Sem conexão com a API agora; mantendo versão salva localmente.';
+    }
+  };
+
+  inputData.value = hojeISO();
+  document.getElementById('comentario-longo').textContent = montarComentarioEvangelho();
+  window.carregarLiturgiaData(false);
+})();
+</script>
+</body>
+</html>
