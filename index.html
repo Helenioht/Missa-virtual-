@@ -1,973 +1,827 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#182b25">
-<title>Missa Virtual Completa</title>
-<style>
-:root{--bg:#101b18;--panel:#1b2b25;--gold:#d8bd78;--cream:#f6f0df;--muted:#c7c0ad}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(145deg,#0d1714,#20372d);color:var(--cream);font:16px/1.55 Georgia,serif}
-header{text-align:center;padding:24px 16px 18px;border-bottom:1px solid #ffffff20;background:#0b1512aa}
-header .cross{font-size:32px;color:var(--gold)}
-h1{margin:4px 0;color:var(--gold);font-size:clamp(24px,5vw,40px)}
-header p{margin:4px;color:var(--muted)}
-main{max-width:1000px;margin:auto;padding:20px;display:grid;gap:18px}
-.card{background:#1b2b25ed;border:1px solid #d8bd7840;border-radius:18px;padding:20px;box-shadow:0 12px 30px #0004}
-h2{color:var(--gold);margin:0 0 10px;font-size:22px}
-h3{color:#e5ce8e;margin:14px 0 6px;font-size:18px}
-.meta{color:var(--muted);font-size:14px}
-.celebracao-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
-.cena-bispo{flex:1 1 360px;min-width:280px;max-width:460px;border-radius:16px;overflow:hidden;border:2px solid #d8bd7866;background:#0d1815;box-shadow:0 10px 24px #0006}
-.cena-bispo svg{display:block;width:100%;height:auto}
-.speech{flex:1.2 1 280px;min-width:260px}
-.controls,.grid-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-label{font-size:14px;color:var(--muted)}
-select,input[type="date"],input[type="range"],input[type="text"]{padding:8px 10px;border-radius:10px;background:#f6f0df;color:#182b25;border:0;max-width:100%}
-button{border:0;border-radius:30px;padding:11px 16px;background:var(--gold);color:#17231d;font-weight:bold;font-size:14px;cursor:pointer}
-button.secondary{background:#355344;color:#fff;border:1px solid #8da995}
-button.small{padding:7px 12px;font-size:13px}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus{outline:3px solid #fff;outline-offset:2px}
-.reading{white-space:pre-wrap}
-.citation{color:var(--gold);font-weight:bold}
-.cantico-box{margin:12px 0 6px;padding:12px 14px;border-left:3px solid var(--gold);border-radius:10px;background:#13211c}
-.cantico-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.cantico-toggle{display:inline-flex;align-items:center;gap:8px;color:var(--cream);font-size:14px;cursor:pointer}
-.cantico-letra{margin-top:8px;font-style:italic;color:#e6dcc2;font-size:14px;white-space:pre-line}
-.cantico-player{margin-top:8px;width:100%;max-width:460px;height:36px}
-.cantico-box.desativado .cantico-letra,.cantico-box.desativado select,.cantico-box.desativado .cantico-player{opacity:.55}
-.pasta-box{margin-top:12px;padding:12px;border:1px solid #d8bd7845;border-radius:12px;background:#12201b}
-.homilia-painel{margin-top:10px;padding:12px;border:1px solid #d8bd7845;border-radius:12px;background:#12201b}
-footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenium Navegador</title>
+    <style>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', sans-serif; 
+            background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920') no-repeat center center fixed; 
+            background-size: cover; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow: hidden;
+        }
+
+        /* Canvas de animação no fundo */
+        #sky-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .container { 
+            position: relative;
+            z-index: 1;
+            background: transparent; 
+            padding: 20px; 
+            border-radius: 20px; 
+            width: 95%; 
+            max-width: 640px; 
+            text-align: center; 
+        }
+
+        /* Cabeçalho minimizado e discreto */
+        .header { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            gap: 10px; 
+            margin-bottom: 18px; 
+            background: rgba(15, 20, 30, 0.62); 
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            padding: 7px 14px; 
+            border-radius: 10px; 
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+        }
+
+        .logo { width: 24px; height: 24px; object-fit: contain; }
+        h1 { 
+            color: #D4AF37; 
+            font-style: italic;
+            margin: 0; 
+            font-size: 16px; 
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.9); 
+        }
+
+        /* Seletor de Idiomas Compacto */
+        .lang-select {
+            background: rgba(10, 14, 22, 0.85);
+            color: #D4AF37;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .lang-select:hover, .lang-select:focus {
+            border-color: #f3d263;
+            background: rgba(20, 26, 38, 0.95);
+        }
+
+        .lang-select option {
+            background: #111622;
+            color: #f0f2f5;
+            font-weight: 600;
+        }
+
+        /* Janela de Busca com alto contraste */
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 22px;
+            background: rgba(14, 19, 28, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(212, 175, 55, 0.65);
+            border-radius: 14px;
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.65),
+                inset 0 2px 6px rgba(0, 0, 0, 0.7);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .search-wrapper:focus-within {
+            background: rgba(10, 14, 22, 0.94);
+            border-color: #f3d263;
+            box-shadow: 
+                0 12px 30px rgba(0, 0, 0, 0.75),
+                0 0 15px rgba(212, 175, 55, 0.45),
+                inset 0 2px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .search-icon {
+            padding-left: 16px;
+            font-size: 18px;
+            color: #D4AF37;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .search-wrapper input { 
+            width: 100%; 
+            padding: 16px 14px; 
+            font-size: 18px; 
+            font-weight: 500;
+            border: none;
+            outline: none;
+            background: transparent; 
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+            box-sizing: border-box;
+        }
+
+        .search-wrapper input::placeholder { 
+            color: rgba(235, 240, 245, 0.65); 
+            font-weight: 400;
+        }
+
+        .clear-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: bold;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            margin-right: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-shadow: none;
+            flex-shrink: 0;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .clear-btn:hover {
+            background: rgba(212, 175, 55, 0.35);
+            color: #ffffff;
+        }
+
+        /* Botões em alto relevo e 3D */
+        .buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            perspective: 800px;
+        }
+
+        .buttons button {
+            position: relative;
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            background: linear-gradient(180deg, rgba(35, 42, 56, 0.9) 0%, rgba(20, 25, 35, 0.92) 52%, rgba(10, 13, 20, 0.96) 100%);
+            color: #D4AF37;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 10px;
+            box-shadow:
+                0 5px 0 rgba(10, 12, 18, 0.95),
+                0 10px 18px rgba(0, 0, 0, 0.55),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+            transform: translateY(0);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .buttons button:hover {
+            background: linear-gradient(180deg, rgba(50, 58, 75, 0.95) 0%, rgba(28, 34, 46, 0.95) 55%, rgba(14, 18, 26, 0.98) 100%);
+            color: #f8dc75;
+            transform: translateY(-2px);
+            box-shadow:
+                0 7px 0 rgba(10, 12, 18, 0.95),
+                0 14px 22px rgba(0, 0, 0, 0.6),
+                inset 0 1px 2px rgba(255, 255, 255, 0.45),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .buttons button:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 1px 0 rgba(10, 12, 18, 0.95),
+                0 3px 6px rgba(0, 0, 0, 0.45),
+                inset 0 2px 5px rgba(0, 0, 0, 0.7);
+        }
+
+        .buttons button.ai-btn {
+            background: linear-gradient(180deg, rgba(147, 51, 234, 0.88) 0%, rgba(107, 33, 168, 0.92) 55%, rgba(59, 7, 100, 0.96) 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(192, 132, 252, 0.75);
+            border-top: 1px solid rgba(233, 213, 255, 0.7);
+            box-shadow:
+                0 5px 0 rgba(46, 16, 101, 0.95),
+                0 10px 18px rgba(0, 0, 0, 0.55),
+                inset 0 1px 1px rgba(255, 255, 255, 0.4),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .buttons button.ai-btn:hover {
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.95) 0%, rgba(126, 34, 206, 0.95) 55%, rgba(68, 12, 114, 0.98) 100%);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow:
+                0 7px 0 rgba(46, 16, 101, 0.98),
+                0 14px 22px rgba(0, 0, 0, 0.62),
+                inset 0 1px 2px rgba(255, 255, 255, 0.55),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .buttons button.ai-btn:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 1px 0 rgba(46, 16, 101, 0.98),
+                0 3px 6px rgba(0, 0, 0, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Caixa de Notícias */
+        .news-box {
+            background: rgba(14, 19, 28, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 14px;
+            padding: 16px;
+            color: #fff;
+            text-align: left;
+            max-height: 230px;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .news-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #D4AF37;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 6px;
+        }
+
+        .news-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .news-item {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .news-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .news-item a {
+            color: #f0f2f5;
+            text-decoration: none;
+            font-size: 14px;
+            line-height: 1.4;
+            display: block;
+            transition: color 0.2s;
+        }
+
+        .news-item a:hover {
+            color: #f3d263;
+            text-decoration: underline;
+        }
+
+        .news-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .news-box::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.45);
+            border-radius: 3px;
+        }
+    </style>
 </head>
 <body>
-<header>
- <div class="cross">✝</div>
- <h1>Missa Virtual Completa</h1>
- <p>Acompanhamento litúrgico em ordem com leitura em voz alta</p>
- <p id="dataLiturgica" class="citation"></p>
-</header>
-<main>
-<section class="card" id="sec-controle">
- <h2>Controle de Celebração e Voz</h2>
- <div class="celebracao-wrap">
-  <div class="cena-bispo" role="img" aria-label="Bispo católico no altar de uma igreja dirigindo a palavra aos fiéis">
-   <svg viewBox="0 0 460 270" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-     <linearGradient id="paredeIgreja" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#172722"/>
-      <stop offset="100%" stop-color="#0d1814"/>
-     </linearGradient>
-     <linearGradient id="vitralLuz" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3c6678" stop-opacity="0.7"/>
-      <stop offset="55%" stop-color="#8b6b3a" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#1d322b" stop-opacity="0.2"/>
-     </linearGradient>
-     <linearGradient id="casulaBispo" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f5efe0"/>
-      <stop offset="100%" stop-color="#dfd3b6"/>
-     </linearGradient>
-     <linearGradient id="marmoreAltar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#4e3d2d"/>
-      <stop offset="50%" stop-color="#6b543e"/>
-      <stop offset="100%" stop-color="#463627"/>
-     </linearGradient>
-    </defs>
 
-    <!-- Fundo da igreja e abside -->
-    <rect x="0" y="0" width="460" height="270" fill="url(#paredeIgreja)"/>
-    <path d="M 145 185 L 145 82 Q 230 15 315 82 L 315 185 Z" fill="#13221d" stroke="#d8bd78" stroke-opacity="0.35" stroke-width="2"/>
-    <path d="M 162 180 L 162 90 Q 230 34 298 90 L 298 180 Z" fill="url(#vitralLuz)"/>
+<canvas id="sky-canvas"></canvas>
 
-    <!-- Cruz do presbitério -->
-    <line x1="230" y1="48" x2="230" y2="128" stroke="#d8bd78" stroke-width="4" stroke-linecap="round"/>
-    <line x1="204" y1="74" x2="256" y2="74" stroke="#d8bd78" stroke-width="4" stroke-linecap="round"/>
-
-    <!-- Degraus do presbitério -->
-    <rect x="45" y="182" width="370" height="12" fill="#293832"/>
-    <rect x="20" y="194" width="420" height="14" fill="#212e29"/>
-    <rect x="0" y="208" width="460" height="62" fill="#17221e"/>
-
-    <!-- Mesa do altar -->
-    <rect x="130" y="152" width="200" height="32" rx="3" fill="url(#marmoreAltar)" stroke="#d8bd78" stroke-opacity="0.5" stroke-width="1.5"/>
-    <rect x="124" y="146" width="212" height="8" rx="2" fill="#efe8d6"/>
-    <!-- Toalha do altar e castiçais -->
-    <rect x="150" y="140" width="160" height="6" rx="1" fill="#f7f2e4"/>
-    <rect x="164" y="128" width="5" height="12" fill="#d8bd78"/>
-    <circle cx="166.5" cy="125" r="3" fill="#ffe28a"/>
-    <rect x="291" y="128" width="5" height="12" fill="#d8bd78"/>
-    <circle cx="293.5" cy="125" r="3" fill="#ffe28a"/>
-
-    <!-- Bispo celebrante de frente dirigindo a palavra -->
-    <!-- Mitra episcopal -->
-    <path d="M 212 68 L 230 42 L 248 68 L 243 80 L 217 80 Z" fill="#f7f2e4" stroke="#d8bd78" stroke-width="2"/>
-    <line x1="230" y1="50" x2="230" y2="76" stroke="#d8bd78" stroke-width="2"/>
-    <line x1="221" y1="62" x2="239" y2="62" stroke="#d8bd78" stroke-width="2"/>
-    <!-- Fitas da mitra -->
-    <path d="M 220 80 L 216 98" stroke="#e5dcc5" stroke-width="3" stroke-linecap="round"/>
-    <path d="M 240 80 L 244 98" stroke="#e5dcc5" stroke-width="3" stroke-linecap="round"/>
-
-    <!-- Rosto sereno e cabelo grisalho -->
-    <ellipse cx="230" cy="88" rx="13" ry="15" fill="#cfa07e" stroke="#6e4a37" stroke-width="1.5"/>
-    <path d="M 217 86 Q 216 78 223 76 M 243 86 Q 244 78 237 76" stroke="#dcd6c8" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <circle cx="225.5" cy="87" r="1.5" fill="#2d2019"/>
-    <circle cx="234.5" cy="87" r="1.5" fill="#2d2019"/>
-    <path d="M 226.5 94 Q 230 96.5 233.5 94" stroke="#6d3d35" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-
-    <!-- Casula e estola episcopal -->
-    <path d="M 200 105 Q 230 99 260 105 L 268 152 L 192 152 Z" fill="url(#casulaBispo)" stroke="#d8bd78" stroke-width="1.8"/>
-    <path d="M 224 103 L 222 152 M 236 103 L 238 152" stroke="#d8bd78" stroke-width="4.5"/>
-    <!-- Mão erguida em gesto de proclamação/acolhida -->
-    <path d="M 258 114 L 274 104 L 279 110 L 263 123" fill="#cfa07e" stroke="#6e4a37" stroke-width="1.4" stroke-linejoin="round"/>
-    <ellipse cx="280" cy="106" rx="5" ry="4" fill="#cfa07e" stroke="#6e4a37" stroke-width="1.4"/>
-
-    <!-- Báculo pastoral ao lado -->
-    <line x1="196" y1="82" x2="196" y2="182" stroke="#d8bd78" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M 196 82 Q 196 71 188 71 Q 183 71 183 76 Q 183 80 187 80" fill="none" stroke="#d8bd78" stroke-width="3" stroke-linecap="round"/>
-
-    <!-- Fiéis reunidos na assembleia (primeiro plano) -->
-    <g fill="#121c19" stroke="#d8bd78" stroke-opacity="0.28" stroke-width="1">
-     <ellipse cx="72" cy="235" rx="13" ry="15" fill="#c79776"/>
-     <path d="M 48 270 Q 52 248 72 248 Q 92 248 96 270 Z" fill="#263832"/>
-
-     <ellipse cx="145" cy="238" rx="13" ry="15" fill="#b88463"/>
-     <path d="M 121 270 Q 125 250 145 250 Q 165 250 169 270 Z" fill="#2d333b"/>
-
-     <ellipse cx="228" cy="233" rx="13" ry="15" fill="#d4a483"/>
-     <path d="M 204 270 Q 208 246 228 246 Q 248 246 252 270 Z" fill="#362c28"/>
-
-     <ellipse cx="312" cy="238" rx="13" ry="15" fill="#c59372"/>
-     <path d="M 288 270 Q 292 250 312 250 Q 332 250 336 270 Z" fill="#253630"/>
-
-     <ellipse cx="388" cy="235" rx="13" ry="15" fill="#b98666"/>
-     <path d="M 364 270 Q 368 248 388 248 Q 408 248 412 270 Z" fill="#2d353c"/>
-    </g>
-   </svg>
-  </div>
-  <div class="speech">
-   <p id="statusLeitura" class="meta">Pronto para iniciar a leitura completa da celebração.</p>
-   <div class="controls">
-    <button type="button" onclick="lerMissaCompleta()">▶ Ler Missa inteira</button>
-    <button type="button" class="secondary" onclick="pausarRetomar()">⏸ Pausar / Continuar</button>
-    <button type="button" class="secondary" id="btnPararMusicaContinuar" onclick="pararMusicaEContinuarMissa()" disabled>⏹ Parar música e continuar missa</button>
-    <button type="button" class="secondary" onclick="pararFala()">■ Parar tudo</button>
-   </div>
-   <div class="grid-controls">
-    <div>
-     <label for="seletorVoz">Voz:</label><br>
-     <select id="seletorVoz" onchange="aoTrocarVoz()"></select>
+<div class="container">
+    <div class="header">
+        <div class="brand-group">
+            <img src="https://i.ibb.co/fGPvnNkr/icone.png" alt="Icone" class="logo">
+            <h1 id="app-title">Lenium Navegador</h1>
+            <img src="https://i.ibb.co/n8Dvmqbr/logo.png" alt="Logo Lenium" class="logo">
+        </div>
+        <select id="lang-select" class="lang-select" aria-label="Idioma / Language" onchange="changeLanguage(this.value)">
+            <option value="pt">🇧🇷 PT</option>
+            <option value="en">🇺🇸 EN</option>
+            <option value="es">🇪🇸 ES</option>
+            <option value="fr">🇫🇷 FR</option>
+            <option value="vi">🇻🇳 VI</option>
+        </select>
     </div>
-    <div>
-     <label for="ritmoVoz">Ritmo (<span id="valorRitmo">0.95x</span>):</label><br>
-     <input id="ritmoVoz" type="range" min="0.6" max="1.4" step="0.05" value="0.95" oninput="atualizarRitmo()">
+    
+    <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="query" placeholder="O que deseja buscar?" autocomplete="off" autofocus>
+        <button type="button" id="clear-btn" class="clear-btn" title="Limpar busca" onclick="clearSearch()">✕</button>
     </div>
-    <div>
-     <label for="dataEscolhida">Data da celebração:</label><br>
-     <input id="dataEscolhida" type="date" onchange="carregarLiturgiaData()">
+    
+    <div class="buttons">
+        <button onclick="search('google')">Google</button>
+        <button onclick="search('duckduckgo')">DuckDuckGo</button>
+        <button onclick="search('bing')">Bing</button>
+        <button class="ai-btn" onclick="openGemini()">Gemini AI</button>
     </div>
-    <div>
-     <br>
-     <button type="button" class="secondary" onclick="carregarLiturgiaData(true)">↻ Atualizar agora</button>
+
+    <div class="news-box">
+        <div id="news-title" class="news-title">Notícias em Tempo Real</div>
+        <ul id="news-list" class="news-list">
+            <li>Carregando notícias...</li>
+        </ul>
     </div>
-   </div>
+</div>
 
-   <div class="pasta-box">
-    <label for="caminhoPastaCanticos"><strong>Pasta dos cânticos ou áudios (opcional)</strong> (caminho ou pasta local):</label>
-    <div class="controls" style="margin-top:6px">
-     <input id="caminhoPastaCanticos" type="text" placeholder="Ex.: ./canticos ou canticos/" style="min-width:240px;flex:1" onchange="definirPastaCanticos(this.value)">
-     <button type="button" class="secondary small" onclick="aplicarPastaCanticos()">Carregar pasta</button>
-     <label class="secondary small" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:30px;cursor:pointer;color:#fff">
-      📁 Escolher pasta local
-      <input id="seletorPastaLocal" type="file" webkitdirectory directory multiple accept=".txt,.md,.json,.mp3,.ogg,.wav,.m4a,audio/*,text/*" style="display:none" onchange="carregarPastaLocalArquivos(this.files)">
-     </label>
-    </div>
-    <p id="infoPastaCanticos" class="meta" style="margin:6px 0 0"></p>
-   </div>
-
-   <p id="infoLiturgia" class="meta"></p>
-  </div>
- </div>
-</section>
-
-<section class="card" data-rito="Ritos Iniciais">
- <h2>Ritos Iniciais</h2>
-
- <div class="cantico-box" data-cantico-evento="rito-acolhida"></div>
- <h3>Acolhida e Saudação</h3>
- <div class="reading" id="rito-acolhida">Reunimo-nos em nome do Pai, do Filho e do Espírito Santo. A graça e a paz de Deus estejam conosco. Preparemos o coração para escutar a Palavra e celebrar este momento de oração.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-penitencial"></div>
- <h3>Ato Penitencial</h3>
- <div class="reading" id="rito-penitencial">Reconheçamos com humildade nossas falhas, omissões e limitações diante de Deus e dos irmãos, pedindo misericórdia para caminhar com sinceridade.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-gloria"></div>
- <h3>Glória a Deus</h3>
- <div class="reading" id="rito-gloria">Louvamos a Deus nas alturas, bendizemos a sua glória e agradecemos pelo dom da vida, da paz e da salvação oferecida a toda a humanidade.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-coleta"></div>
- <h3>Oração do Dia</h3>
- <p class="citation" id="ref-coleta">Oração da celebração</p>
- <div class="reading" id="rito-coleta">Ó Deus, orientai nossos passos e pensamentos segundo a vossa vontade, para que possamos responder ao vosso chamado com fidelidade e amor.</div>
-</section>
-
-<section class="card" data-rito="Liturgia da Palavra">
- <h2>Liturgia da Palavra</h2>
-
- <div class="cantico-box" data-cantico-evento="rito-leitura1"></div>
- <h3>Primeira Leitura</h3>
- <p class="citation" id="ref-leitura1">Síntese da primeira leitura</p>
- <div class="reading" id="rito-leitura1">A primeira leitura recorda a promessa de Deus que consola o seu povo, abre caminhos em meio às dificuldades e chama a preparar o coração para a chegada da paz e da justiça.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-salmo"></div>
- <h3>Salmo Responsorial</h3>
- <p class="citation" id="ref-salmo">Resposta do salmo</p>
- <div class="reading" id="rito-salmo">Mostrai-nos, ó Senhor, a vossa bondade e concedei-nos a vossa salvação. A fidelidade de Deus caminha ao lado de quem busca o bem e a paz.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-leitura2"></div>
- <h3>Segunda Leitura</h3>
- <p class="citation" id="ref-leitura2">Síntese da segunda leitura</p>
- <div class="reading" id="rito-leitura2">A segunda leitura convida a viver com paciência, esperança e discernimento enquanto aguardamos a manifestação plena do Senhor, lembrando que para Deus o tempo se mede pelo amor e pela fidelidade.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-aclamacao"></div>
- <h3>Aclamação ao Evangelho</h3>
- <div class="reading" id="rito-aclamacao">Aleluia. Disponhamos o coração para acolher a Palavra que ilumina o caminho e orienta a nossa resposta a Cristo.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-evangelho"></div>
- <h3>Evangelho</h3>
- <p class="citation" id="ref-evangelho">Relato evangélico sobre o início da pregação e o batismo de conversão</p>
- <div class="reading" id="rito-evangelho">Proclamação do Evangelho. Glória a vós, Senhor. O relato apresenta o início da boa notícia de Jesus e destaca a missão de João Batista, que chama à conversão e aponta para aquele que vem depois dele, anunciando o batismo no Espírito Santo e o convite a endireitar os caminhos para o encontro com Deus. Palavra da Salvação. Glória a vós, Senhor.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-homilia"></div>
- <h3>Homilia</h3>
- <p class="citation" id="ref-homilia">Síntese sobre as leituras e o Evangelho (duração estimada de até cinco minutos)</p>
- <div class="homilia-painel">
-  <label for="urlEndpointHomiliaIA"><strong>Endpoint de IA (opcional)</strong> (se preenchido e disponível, gera a homilia por serviço externo; caso contrário, usa o gerador contextual local):</label>
-  <div class="controls" style="margin-top:6px">
-   <input id="urlEndpointHomiliaIA" type="text" placeholder="Ex.: https://seu-servidor.com/api/homilia" style="min-width:240px;flex:1" onchange="salvarEndpointHomiliaIA(this.value)">
-   <button type="button" class="secondary small" onclick="gerarHomiliaIA(true)">↻ Gerar homilia agora</button>
-  </div>
-  <p id="statusHomiliaIA" class="meta" style="margin:6px 0 0"></p>
- </div>
- <div class="reading" id="rito-homilia">Preparando a homilia sobre as leituras e o Evangelho...</div>
-</section>
-
-<section class="card" data-rito="Liturgia Eucarística">
- <h2>Liturgia Eucarística</h2>
-
- <div class="cantico-box" data-cantico-evento="rito-oferendas"></div>
- <h3>Preparação das Oferendas</h3>
- <div class="reading" id="rito-oferendas">Apresentamos a Deus os frutos do trabalho e da vida, pedindo que nossa entrega seja acolhida com espírito sincero.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-eucaristica"></div>
- <h3>Oração Eucarística e Aclamação</h3>
- <div class="reading" id="rito-eucaristica">Demos graças ao Senhor nosso Deus. Santo é o Senhor, Deus do universo. Anunciamos e proclamamos a memória da entrega de Cristo por nós.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-comunhao"></div>
- <h3>Rito da Comunhão</h3>
- <div class="reading" id="rito-comunhao">Unidos como filhos e filhas de Deus, rezamos pedindo o pão de cada dia, o perdão mútuo e a paz, preparando-nos para a comunhão espiritual.</div>
-</section>
-
-<section class="card" data-rito="Ritos Finais">
- <h2>Ritos Finais</h2>
-
- <div class="cantico-box" data-cantico-evento="rito-pos-comunhao"></div>
- <h3>Oração depois da Comunhão</h3>
- <div class="reading" id="rito-pos-comunhao">Senhor, que o alimento espiritual recebido fortaleça a nossa fé e nos ajude a viver em comunhão.</div>
-
- <div class="cantico-box" data-cantico-evento="rito-bencao"></div>
- <h3>Bênção e Despedida</h3>
- <div class="reading" id="rito-bencao">Que o Senhor nos abençoe e nos guarde, conceda paz ao nosso coração e nos envie a viver o Evangelho. Amém. Em nome do Pai, do Filho e do Espírito Santo. Amém. Ide em paz, e que o Senhor nos acompanhe.</div>
-</section>
-</main>
-<footer>Missa Virtual Completa · Estrutura de oração e leitura em voz alta</footer>
 <script>
-const CHAVE_CONFIG_CANTICOS = 'missa_virtual_pasta_canticos_v6';
-const CHAVE_ENDPOINT_HOMILIA = 'missa_virtual_endpoint_homilia_v1';
-const LIMITE_PALAVRAS_HOMILIA = 680;
-
-const LETRAS_RESERVA_PADRAO = {
-  'acolhida.mp3': 'Reunidos aqui estamos para celebrar a fé, em nome do Pai, do Filho e do Espírito de amor.',
-  'penitencial.mp3': 'Senhor, que viestes salvar os corações arrependidos, tende piedade de nós.',
-  'gloria.mp3': 'Glória a Deus nas alturas e paz na terra aos seus amados; nós vos louvamos e bendizemos.',
-  'coleta.mp3': 'Escuta, Senhor, a nossa oração e guia os nossos caminhos na tua vontade.',
-  'palavra.mp3': 'Fala, Senhor, que o teu servo escuta; tens palavras de vida eterna.',
-  'salmo.mp3': 'O Senhor é o meu pastor, nada me faltará; em verdes pastagens ele me faz repousar.',
-  'aclamacao.mp3': 'Aleluia, aleluia, a Palavra do Senhor vai ser proclamada; aleluia, aleluia.',
-  'homilia.mp3': 'Ilumina a nossa mente e o nosso coração para acolher a tua Palavra e colocá-la em prática.',
-  'oferendas.mp3': 'Bendito sejas, Senhor, pelo pão e pelo vinho, frutos da terra e do nosso trabalho.',
-  'santo.mp3': 'Santo, santo, santo é o Senhor, Deus do universo; o céu e a terra proclamam a vossa glória.',
-  'comunhao.mp3': 'Eis o pão da vida que desceu do céu; quem dele comer viverá para sempre.',
-  'pos-comunhao.mp3': 'Graças dou a ti, Senhor, pelo alimento que fortalece a nossa caminhada.',
-  'despedida.mp3': 'Ide em paz e que o Senhor vos acompanhe; levai a paz e o amor a todos os irmãos.'
-};
-
-const PADRAO_POR_EVENTO = {
-  'rito-acolhida': { ativo: false, arquivo: 'acolhida.mp3' },
-  'rito-penitencial': { ativo: false, arquivo: 'penitencial.mp3' },
-  'rito-gloria': { ativo: false, arquivo: 'gloria.mp3' },
-  'rito-coleta': { ativo: false, arquivo: 'coleta.mp3' },
-  'rito-leitura1': { ativo: false, arquivo: 'palavra.mp3' },
-  'rito-salmo': { ativo: false, arquivo: 'salmo.mp3' },
-  'rito-leitura2': { ativo: false, arquivo: 'palavra.mp3' },
-  'rito-aclamacao': { ativo: false, arquivo: 'aclamacao.mp3' },
-  'rito-evangelho': { ativo: false, arquivo: 'palavra.mp3' },
-  'rito-homilia': { ativo: false, arquivo: 'homilia.mp3' },
-  'rito-oferendas': { ativo: false, arquivo: 'oferendas.mp3' },
-  'rito-eucaristica': { ativo: false, arquivo: 'santo.mp3' },
-  'rito-comunhao': { ativo: false, arquivo: 'comunhao.mp3' },
-  'rito-pos-comunhao': { ativo: false, arquivo: 'pos-comunhao.mp3' },
-  'rito-bencao': { ativo: false, arquivo: 'despedida.mp3' }
-};
-
-let estadoCanticos = carregarEstadoCanticos();
-let arquivosLocaisPasta = new Map();
-let opcoesCanticos = [];
-let cacheConteudoArquivo = new Map();
-let audioPlayerAtual = null;
-
-function separarLetrasENumeros(texto) {
-  return String(texto || '')
-    .replace(/([A-Za-zÀ-ÖØ-öø-ÿ])(\d)/g, '$1 $2')
-    .replace(/(\d)([A-Za-zÀ-ÖØ-öø-ÿ])/g, '$1 $2');
-}
-
-function limitarPalavrasAteCincoMinutos(texto, maxPalavras = LIMITE_PALAVRAS_HOMILIA) {
-  const limpo = separarLetrasENumeros(texto).trim();
-  const palavras = limpo.split(/\s+/).filter(Boolean);
-  if (palavras.length <= maxPalavras) return limpo;
-  const cortado = palavras.slice(0, maxPalavras).join(' ').replace(/[,;:\s]+$/, '');
-  return `${cortado}. Que a graça de Deus sustente o nosso caminhar.`;
-}
-
-function carregarEstadoCanticos() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_CONFIG_CANTICOS) || '{}');
-    const eventosMesclados = {};
-    for (const chave of Object.keys(PADRAO_POR_EVENTO)) {
-      const cfgSalvo = salvo.eventos && salvo.eventos[chave] ? salvo.eventos[chave] : {};
-      eventosMesclados[chave] = {
-        ativo: Boolean(cfgSalvo.ativo),
-        arquivo: typeof cfgSalvo.arquivo === 'string' && cfgSalvo.arquivo
-          ? cfgSalvo.arquivo
-          : PADRAO_POR_EVENTO[chave].arquivo
-      };
-    }
-    return {
-      pasta: typeof salvo.pasta === 'string' ? salvo.pasta : './canticos/',
-      eventos: eventosMesclados
+    // --- DICIONÁRIO DE IDIOMAS ---
+    const translations = {
+        pt: {
+            htmlLang: 'pt-br',
+            title: 'Lenium Navegador',
+            placeholder: 'O que deseja buscar?',
+            clearTitle: 'Limpar busca',
+            newsTitle: 'Notícias em Tempo Real',
+            loadingNews: 'Carregando notícias...',
+            noNews: 'Não foi possível carregar as notícias.',
+            errorNews: 'Erro ao carregar notícias.',
+            geminiAlert: 'Sua pergunta foi copiada! Cole-a (Ctrl+V) na caixa de texto do Gemini.',
+            rssParams: 'hl=pt-BR&gl=BR&ceid=BR:pt-419'
+        },
+        en: {
+            htmlLang: 'en',
+            title: 'Lenium Browser',
+            placeholder: 'What do you want to search?',
+            clearTitle: 'Clear search',
+            newsTitle: 'Real-Time News',
+            loadingNews: 'Loading news...',
+            noNews: 'Could not load news.',
+            errorNews: 'Error loading news.',
+            geminiAlert: 'Your question has been copied! Paste it (Ctrl+V) into the Gemini text box.',
+            rssParams: 'hl=en-US&gl=US&ceid=US:en'
+        },
+        es: {
+            htmlLang: 'es',
+            title: 'Lenium Navegador',
+            placeholder: '¿Qué deseas buscar?',
+            clearTitle: 'Limpiar búsqueda',
+            newsTitle: 'Noticias en Tiempo Real',
+            loadingNews: 'Cargando noticias...',
+            noNews: 'No se pudieron cargar las noticias.',
+            errorNews: 'Error al cargar noticias.',
+            geminiAlert: '¡Tu pregunta ha sido copiada! Pégala (Ctrl+V) en el cuadro de texto de Gemini.',
+            rssParams: 'hl=es-419&gl=ES&ceid=ES:es'
+        },
+        fr: {
+            htmlLang: 'fr',
+            title: 'Navigateur Lenium',
+            placeholder: 'Que souhaitez-vous rechercher ?',
+            clearTitle: 'Effacer la recherche',
+            newsTitle: 'Actualités en Temps Réel',
+            loadingNews: 'Chargement des actualités...',
+            noNews: 'Impossible de charger les actualités.',
+            errorNews: 'Erreur lors du chargement des actualités.',
+            geminiAlert: 'Votre question a été copiée ! Collez-la (Ctrl+V) dans la zone de texte de Gemini.',
+            rssParams: 'hl=fr&gl=FR&ceid=FR:fr'
+        },
+        vi: {
+            htmlLang: 'vi',
+            title: 'Trình duyệt Lenium',
+            placeholder: 'Bạn muốn tìm kiếm gì?',
+            clearTitle: 'Xóa tìm kiếm',
+            newsTitle: 'Tin tức Thời gian thực',
+            loadingNews: 'Đang tải tin tức...',
+            noNews: 'Không thể tải tin tức.',
+            errorNews: 'Lỗi khi tải tin tức.',
+            geminiAlert: 'Câu hỏi của bạn đã được sao chép! Hãy dán (Ctrl+V) vào ô nhập văn bản của Gemini.',
+            rssParams: 'hl=vi&gl=VN&ceid=VN:vi'
+        }
     };
-  } catch (_) {
-    return { pasta: './canticos/', eventos: JSON.parse(JSON.stringify(PADRAO_POR_EVENTO)) };
-  }
-}
 
-function salvarEstadoCanticos() {
-  try {
-    localStorage.setItem(CHAVE_CONFIG_CANTICOS, JSON.stringify(estadoCanticos));
-  } catch (_) {}
-}
+    let currentLang = localStorage.getItem('lenium_lang') || 'pt';
+    if (!translations[currentLang]) currentLang = 'pt';
 
-function normalizarPasta(p) {
-  const limpo = String(p || '').trim();
-  if (!limpo) return './canticos/';
-  return limpo.endsWith('/') ? limpo : limpo + '/';
-}
+    const queryInput = document.getElementById('query');
+    const clearBtn = document.getElementById('clear-btn');
+    const langSelect = document.getElementById('lang-select');
 
-function formatarTituloArquivo(nome) {
-  const semExt = String(nome || '').replace(/\.[^.]+$/, '');
-  return separarLetrasENumeros(semExt)
-    .replace(/[-_]+/g, ' ')
-    .replace(/\b\w/g, m => m.toUpperCase())
-    .trim();
-}
+    function applyTranslations(lang) {
+        const t = translations[lang];
+        document.documentElement.lang = t.htmlLang;
+        document.title = t.title;
+        document.getElementById('app-title').textContent = t.title;
+        queryInput.placeholder = t.placeholder;
+        clearBtn.title = t.clearTitle;
+        document.getElementById('news-title').textContent = t.newsTitle;
+        langSelect.value = lang;
+    }
 
-function atualizarInfoPasta(msg) {
-  const el = document.getElementById('infoPastaCanticos');
-  if (el) el.textContent = separarLetrasENumeros(msg);
-}
+    function changeLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('lenium_lang', lang);
+        applyTranslations(lang);
+        loadNews();
+    }
 
-function construirUrlArquivo(nomeArquivo) {
-  if (!nomeArquivo) return '';
-  if (/^(https?:\/\/|file:\/\/|blob:|data:)/i.test(nomeArquivo)) return nomeArquivo;
-  const base = normalizarPasta(estadoCanticos.pasta);
-  const rel = String(nomeArquivo).replace(/^\/+/, '');
-  return base + rel;
-}
+    queryInput.addEventListener('input', () => {
+        clearBtn.style.display = queryInput.value.length > 0 ? 'flex' : 'none';
+    });
 
-function ehArquivoAudio(nomeArquivo) {
-  return /\.(mp3|ogg|wav|m4a|aac|webm)$/i.test(String(nomeArquivo || ''));
-}
+    queryInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            search('google');
+        }
+    });
 
-function obterReservaArquivo(nomeArquivo) {
-  const chave = String(nomeArquivo || '').toLowerCase();
-  return LETRAS_RESERVA_PADRAO[chave] || 'Senhor, acolhei o nosso canto de louvor e oração.';
-}
+    function clearSearch() {
+        queryInput.value = '';
+        clearBtn.style.display = 'none';
+        queryInput.focus();
+    }
 
-async function lerConteudoArquivoPasta(nomeArquivo) {
-  if (!nomeArquivo) return { texto: '', audioUrl: '', fonte: 'vazio' };
-
-  const chaveCache = `${estadoCanticos.pasta}::${nomeArquivo.toLowerCase()}::${arquivosLocaisPasta.size}`;
-  if (cacheConteudoArquivo.has(chaveCache)) {
-    return cacheConteudoArquivo.get(chaveCache);
-  }
-
-  if (arquivosLocaisPasta.size) {
-    const chaveExata = String(nomeArquivo).toLowerCase();
-    const encontrado = arquivosLocaisPasta.get(chaveExata)
-      || Array.from(arquivosLocaisPasta.values()).find(item => item.nomeBase.toLowerCase() === chaveExata);
-
-    if (encontrado) {
-      let resultado;
-      if (encontrado.isAudio) {
-        resultado = {
-          texto: `Música selecionada: ${formatarTituloArquivo(encontrado.nomeBase)}`,
-          audioUrl: encontrado.url,
-          fonte: 'pasta-local-audio'
+    function search(engine) {
+        let q = queryInput.value.trim();
+        let urls = {
+            'google': "https://www.google.com/search?q=",
+            'duckduckgo': "https://duckduckgo.com/?q=",
+            'bing': "https://www.bing.com/search?q="
         };
-      } else {
-        if (encontrado.texto == null && encontrado.file) {
-          encontrado.texto = await encontrado.file.text();
+        if (q) {
+            window.location.href = urls[engine] + encodeURIComponent(q);
+        } else {
+            queryInput.focus();
         }
-        resultado = { texto: separarLetrasENumeros(encontrado.texto || '').trim(), audioUrl: '', fonte: 'pasta-local-texto' };
-      }
-      cacheConteudoArquivo.set(chaveCache, resultado);
-      return resultado;
     }
-  }
 
-  const url = construirUrlArquivo(nomeArquivo);
-  if (ehArquivoAudio(nomeArquivo)) {
-    const resultado = {
-      texto: `Áudio: ${formatarTituloArquivo(nomeArquivo)}`,
-      audioUrl: url,
-      fonte: 'pasta-url-audio'
-    };
-    cacheConteudoArquivo.set(chaveCache, resultado);
-    return resultado;
-  }
+    function openGemini() {
+        let q = queryInput.value.trim();
+        const t = translations[currentLang];
+        
+        if (q) {
+            navigator.clipboard.writeText(q).then(() => {
+                alert(t.geminiAlert);
+                window.location.href = "https://gemini.google.com/app";
+            }).catch(() => {
+                window.location.href = "https://gemini.google.com/app";
+            });
+        } else {
+            window.location.href = "https://gemini.google.com/app";
+        }
+    }
 
-  try {
-    const resp = await fetch(url, { cache: 'no-store' });
-    if (resp.ok) {
-      const bruto = await resp.text();
-      if (nomeArquivo.toLowerCase().endsWith('.json')) {
+    async function loadNews() {
+        const t = translations[currentLang];
+        const newsList = document.getElementById('news-list');
+        newsList.innerHTML = `<li>${t.loadingNews}</li>`;
+
+        const feedUrl = encodeURIComponent(`https://news.google.com/rss?${t.rssParams}`);
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${feedUrl}`;
+
         try {
-          const j = JSON.parse(bruto);
-          const t = j.letra || j.texto || j.content || '';
-          const resultado = { texto: separarLetrasENumeros(t || '').trim() || obterReservaArquivo(nomeArquivo), audioUrl: '', fonte: 'pasta-json' };
-          cacheConteudoArquivo.set(chaveCache, resultado);
-          return resultado;
-        } catch (_) {}
-      }
-      const resultado = { texto: separarLetrasENumeros(bruto).trim() || obterReservaArquivo(nomeArquivo), audioUrl: '', fonte: 'pasta-texto' };
-      cacheConteudoArquivo.set(chaveCache, resultado);
-      return resultado;
-    }
-  } catch (_) {}
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            newsList.innerHTML = '';
 
-  const fallback = { texto: obterReservaArquivo(nomeArquivo), audioUrl: '', fonte: 'reserva' };
-  cacheConteudoArquivo.set(chaveCache, fallback);
-  return fallback;
-}
-
-function reconstruirListaOpcoesCanticos() {
-  const lista = [];
-  const vistos = new Set();
-
-  if (arquivosLocaisPasta.size) {
-    const ordenados = Array.from(arquivosLocaisPasta.values())
-      .sort((a, b) => a.nomeBase.localeCompare(b.nomeBase, 'pt-BR', { numeric: true }));
-    for (const item of ordenados) {
-      const chave = item.nomeBase.toLowerCase();
-      if (!vistos.has(chave)) {
-        vistos.add(chave);
-        lista.push({
-          arquivo: item.nomeBase,
-          titulo: formatarTituloArquivo(item.nomeBase) + (item.isAudio ? ' (áudio)' : '')
-        });
-      }
-    }
-  } else {
-    for (const arq of Object.keys(LETRAS_RESERVA_PADRAO)) {
-      const chave = arq.toLowerCase();
-      if (!vistos.has(chave)) {
-        vistos.add(chave);
-        lista.push({ arquivo: arq, titulo: formatarTituloArquivo(arq) });
-      }
-    }
-  }
-
-  for (const cfg of Object.values(estadoCanticos.eventos)) {
-    if (cfg && cfg.arquivo && !vistos.has(cfg.arquivo.toLowerCase())) {
-      vistos.add(cfg.arquivo.toLowerCase());
-      lista.push({ arquivo: cfg.arquivo, titulo: formatarTituloArquivo(cfg.arquivo) });
-    }
-  }
-
-  opcoesCanticos = lista;
-}
-
-async function atualizarPreviewCantico(eventoId) {
-  const box = document.querySelector(`.cantico-box[data-cantico-evento="${eventoId}"]`);
-  if (!box) return;
-  const cfg = estadoCanticos.eventos[eventoId];
-  if (!cfg) return;
-
-  const letraEl = box.querySelector('.cantico-letra');
-  const playerEl = box.querySelector('.cantico-player');
-  const chkEl = box.querySelector('input[type="checkbox"]');
-  const selEl = box.querySelector('select');
-
-  box.classList.toggle('desativado', !cfg.ativo);
-  if (chkEl) chkEl.checked = cfg.ativo;
-  if (selEl && cfg.arquivo) selEl.value = cfg.arquivo;
-
-  const dados = await lerConteudoArquivoPasta(cfg.arquivo);
-  if (letraEl) {
-    letraEl.textContent = dados.texto || obterReservaArquivo(cfg.arquivo);
-  }
-  if (playerEl) {
-    if (dados.audioUrl) {
-      playerEl.src = dados.audioUrl;
-      playerEl.style.display = '';
-    } else {
-      playerEl.removeAttribute('src');
-      playerEl.style.display = 'none';
-    }
-  }
-}
-
-async function renderizarCaixasCanticos() {
-  reconstruirListaOpcoesCanticos();
-  const boxes = document.querySelectorAll('.cantico-box[data-cantico-evento]');
-  for (const box of boxes) {
-    const eventoId = box.getAttribute('data-cantico-evento');
-    const cfg = estadoCanticos.eventos[eventoId];
-    if (!cfg) continue;
-
-    box.innerHTML = '';
-    const header = document.createElement('div');
-    header.className = 'cantico-header';
-
-    const labelToggle = document.createElement('label');
-    labelToggle.className = 'cantico-toggle';
-    const chk = document.createElement('input');
-    chk.type = 'checkbox';
-    chk.checked = cfg.ativo;
-    chk.onchange = async () => {
-      cfg.ativo = chk.checked;
-      salvarEstadoCanticos();
-      await atualizarPreviewCantico(eventoId);
-    };
-    const spanTxt = document.createElement('span');
-    spanTxt.textContent = 'Incluir cântico antes deste trecho (opcional)';
-    labelToggle.appendChild(chk);
-    labelToggle.appendChild(spanTxt);
-
-    const sel = document.createElement('select');
-    sel.setAttribute('aria-label', `Escolher cântico para ${eventoId}`);
-    for (const op of opcoesCanticos) {
-      const opt = document.createElement('option');
-      opt.value = op.arquivo;
-      opt.textContent = op.titulo;
-      if (op.arquivo.toLowerCase() === String(cfg.arquivo || '').toLowerCase()) {
-        opt.selected = true;
-      }
-      sel.appendChild(opt);
-    }
-    sel.onchange = async () => {
-      cfg.arquivo = sel.value;
-      salvarEstadoCanticos();
-      await atualizarPreviewCantico(eventoId);
-    };
-
-    header.appendChild(labelToggle);
-    header.appendChild(sel);
-
-    const letraDiv = document.createElement('div');
-    letraDiv.className = 'cantico-letra';
-
-    const audioEl = document.createElement('audio');
-    audioEl.className = 'cantico-player';
-    audioEl.controls = true;
-    audioEl.preload = 'none';
-    audioEl.style.display = 'none';
-
-    box.appendChild(header);
-    box.appendChild(letraDiv);
-    box.appendChild(audioEl);
-
-    await atualizarPreviewCantico(eventoId);
-  }
-}
-
-function definirPastaCanticos(valor) {
-  estadoCanticos.pasta = normalizarPasta(valor);
-  cacheConteudoArquivo.clear();
-  salvarEstadoCanticos();
-}
-
-async function aplicarPastaCanticos() {
-  const input = document.getElementById('caminhoPastaCanticos');
-  definirPastaCanticos(input ? input.value : './canticos/');
-  await renderizarCaixasCanticos();
-  atualizarInfoPasta(`Pasta configurada: ${estadoCanticos.pasta}. Selecione os cânticos desejados nos trechos da missa.`);
-}
-
-async function carregarPastaLocalArquivos(fileList) {
-  if (!fileList || !fileList.length) return;
-  arquivosLocaisPasta.clear();
-  cacheConteudoArquivo.clear();
-
-  let totalSuportados = 0;
-  for (const file of Array.from(fileList)) {
-    const nome = file.name || '';
-    const isAudio = ehArquivoAudio(nome) || /^audio\//i.test(file.type || '');
-    const isTexto = /\.(txt|md|json)$/i.test(nome) || /^text\//i.test(file.type || '');
-    if (!isAudio && !isTexto) continue;
-
-    totalSuportados++;
-    arquivosLocaisPasta.set(nome.toLowerCase(), {
-      nomeBase: nome,
-      file,
-      isAudio,
-      url: isAudio ? URL.createObjectURL(file) : '',
-      texto: null
-    });
-  }
-
-  await renderizarCaixasCanticos();
-  atualizarInfoPasta(`${totalSuportados} arquivo carregado da pasta local. Marque os cânticos que deseja tocar antes da leitura.`);
-}
-
-function inicializarInterfaceCanticos() {
-  const inputPasta = document.getElementById('caminhoPastaCanticos');
-  if (inputPasta) {
-    inputPasta.value = estadoCanticos.pasta;
-  }
-  atualizarInfoPasta(`Pasta padrão: ${estadoCanticos.pasta}. Cânticos são opcionais: quando marcados, tocam antes da leitura do trecho.`);
-  renderizarCaixasCanticos();
-}
-
-function atualizarBotaoPararMusica(ativo) {
-  const btn = document.getElementById('btnPararMusicaContinuar');
-  if (btn) btn.disabled = !ativo;
-}
-
-function pararAudioAtual() {
-  if (audioPlayerAtual) {
-    try {
-      audioPlayerAtual.pause();
-      audioPlayerAtual.currentTime = 0;
-    } catch (_) {}
-    audioPlayerAtual = null;
-  }
-  atualizarBotaoPararMusica(false);
-}
-
-function pararMusicaEContinuarMissa() {
-  if (audioPlayerAtual && typeof audioPlayerAtual._cancelarEspera === 'function') {
-    audioPlayerAtual._cancelarEspera();
-  } else {
-    pararAudioAtual();
-  }
-}
-
-function falarTexto(texto, aoTerminar) {
-  if (!('speechSynthesis' in window)) {
-    if (typeof aoTerminar === 'function') aoTerminar();
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const textoLimpo = separarLetrasENumeros(texto);
-  const utter = new SpeechSynthesisUtterance(textoLimpo);
-  utter.lang = 'pt-BR';
-  const ritmoEl = document.getElementById('ritmoVoz');
-  utter.rate = ritmoEl ? parseFloat(ritmoEl.value) || 0.95 : 0.95;
-
-  const selVoz = document.getElementById('seletorVoz');
-  const vozes = window.speechSynthesis.getVoices();
-  if (selVoz && vozes.length && selVoz.value) {
-    const escolhida = vozes.find(v => v.name === selVoz.value);
-    if (escolhida) utter.voice = escolhida;
-  }
-
-  utter.onend = () => {
-    if (typeof aoTerminar === 'function') aoTerminar();
-  };
-  utter.onerror = () => {
-    if (typeof aoTerminar === 'function') aoTerminar();
-  };
-
-  window.speechSynthesis.speak(utter);
-}
-
-function tocarAudioArquivo(url, aoTerminar) {
-  pararAudioAtual();
-  const audio = new Audio(url);
-  audioPlayerAtual = audio;
-  atualizarBotaoPararMusica(true);
-
-  let finalizado = false;
-  const concluir = () => {
-    if (finalizado) return;
-    finalizado = true;
-    if (audioPlayerAtual === audio) audioPlayerAtual = null;
-    atualizarBotaoPararMusica(false);
-    if (typeof aoTerminar === 'function') aoTerminar();
-  };
-
-  audio._cancelarEspera = concluir;
-  audio.onended = concluir;
-  audio.onerror = concluir;
-
-  audio.play().catch(() => {
-    concluir();
-  });
-}
-
-async function executarCanticoAntesDaLeitura(eventoId, aoConcluirMusica) {
-  const cfg = estadoCanticos.eventos[eventoId];
-  if (!cfg || !cfg.ativo) {
-    aoConcluirMusica();
-    return;
-  }
-
-  const statusEl = document.getElementById('statusLeitura');
-  const dados = await lerConteudoArquivoPasta(cfg.arquivo);
-
-  if (dados.audioUrl) {
-    if (statusEl) statusEl.textContent = `Executando cântico (${formatarTituloArquivo(cfg.arquivo)}) antes da leitura...`;
-    tocarAudioArquivo(dados.audioUrl, aoConcluirMusica);
-  } else {
-    if (statusEl) statusEl.textContent = `Proclamando cântico (${formatarTituloArquivo(cfg.arquivo)}) antes da leitura...`;
-    falarTexto(dados.texto || obterReservaArquivo(cfg.arquivo), aoConcluirMusica);
-  }
-}
-
-function lerMissaCompleta() {
-  pararFala();
-  const ordemIds = [
-    'rito-acolhida',
-    'rito-penitencial',
-    'rito-gloria',
-    'rito-coleta',
-    'rito-leitura1',
-    'rito-salmo',
-    'rito-leitura2',
-    'rito-aclamacao',
-    'rito-evangelho',
-    'rito-homilia',
-    'rito-oferendas',
-    'rito-eucaristica',
-    'rito-comunhao',
-    'rito-pos-comunhao',
-    'rito-bencao'
-  ];
-
-  let idx = 0;
-  const statusEl = document.getElementById('statusLeitura');
-
-  const proximoPasso = async () => {
-    if (idx >= ordemIds.length) {
-      if (statusEl) statusEl.textContent = 'Celebração concluída.';
-      return;
-    }
-
-    const idAtual = ordemIds[idx++];
-    const tituloSecao = document.querySelector(`[data-cantico-evento="${idAtual}"]`)?.nextElementSibling?.textContent || idAtual;
-
-    await executarCanticoAntesDaLeitura(idAtual, () => {
-      const texto = (document.getElementById(idAtual)?.textContent || '').trim();
-      if (statusEl) statusEl.textContent = `Lendo: ${tituloSecao}...`;
-      falarTexto(texto || 'Trecho sem texto.', proximoPasso);
-    });
-  };
-
-  proximoPasso();
-}
-
-function pausarRetomar() {
-  if (audioPlayerAtual && !audioPlayerAtual.paused) {
-    audioPlayerAtual.pause();
-    return;
-  }
-  if (audioPlayerAtual && audioPlayerAtual.paused) {
-    audioPlayerAtual.play().catch(() => {});
-    return;
-  }
-  if (!('speechSynthesis' in window)) return;
-  if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-    window.speechSynthesis.pause();
-  } else if (window.speechSynthesis.paused) {
-    window.speechSynthesis.resume();
-  }
-}
-
-function pararFala() {
-  pararAudioAtual();
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
-  const statusEl = document.getElementById('statusLeitura');
-  if (statusEl) statusEl.textContent = 'Leitura interrompida.';
-}
-
-function atualizarRitmo() {
-  const ritmoEl = document.getElementById('ritmoVoz');
-  const valEl = document.getElementById('valorRitmo');
-  if (ritmoEl && valEl) {
-    valEl.textContent = `${parseFloat(ritmoEl.value).toFixed(2)}x`;
-  }
-}
-
-function popularVozes() {
-  if (!('speechSynthesis' in window)) return;
-  const sel = document.getElementById('seletorVoz');
-  if (!sel) return;
-  const vozes = window.speechSynthesis.getVoices();
-  const anteriores = sel.value;
-  sel.innerHTML = '';
-
-  const ptVozes = vozes.filter(v => /pt/i.test(v.lang));
-  const lista = ptVozes.length ? ptVozes : vozes;
-
-  for (const v of lista) {
-    const opt = document.createElement('option');
-    opt.value = v.name;
-    opt.textContent = `${v.name} (${v.lang})`;
-    sel.appendChild(opt);
-  }
-  if (anteriores) sel.value = anteriores;
-}
-
-function aoTrocarVoz() {}
-
-function salvarEndpointHomiliaIA(val) {
-  try {
-    localStorage.setItem(CHAVE_ENDPOINT_HOMILIA, String(val || '').trim());
-  } catch (_) {}
-}
-
-function sintetizarHomiliaContextual(dataStr, leitura1, salmo, leitura2, evangelho, variacao = 0) {
-  const aberturas = [
-    'Irmãos e irmãs, a escuta da Palavra hoje nos reúne em torno de um fio condutor claro: Deus não abandona a sua caminhada conosco e prepara o caminho para o encontro.',
-    'Caros irmãos, quando reunimos a primeira leitura, o salmo, a segunda leitura e o Evangelho, percebemos um convite coerente a renovar a confiança e a disposição interior.'
-  ];
-
-  const conclusoes = [
-    'Que esta celebração nos ajude a traduzir a Palavra escutada em gestos concretos de reconciliação, paciência e serviço ao próximo ao longo da semana.',
-    'Acolhamos o que foi proclamado não apenas como ideia distante, mas como caminho prático de paz, escuta sincera e fidelidade no cotidiano.'
-  ];
-
-  const abertura = aberturas[variacao % aberturas.length];
-  const encerramento = conclusoes[variacao % conclusoes.length];
-
-  const corpo = [
-    `${abertura} Na celebração referente à data selecionada, a primeira leitura recorda que a ação de Deus abre passagens onde parecia haver bloqueio e convida o povo a não perder a esperança.`,
-    `O salmo responsorial responde a esse chamado pedindo a bondade e a salvação do Senhor, lembrando que a fidelidade divina sustenta quem busca caminhar com retidão.`,
-    `Na segunda leitura, somos chamados à serenidade e ao amadurecimento: o tempo de Deus não se mede pela pressa humana, mas pela paciência que constrói comunhão e perseverança.`,
-    `No Evangelho, o anúncio ganha voz concreta no chamado à conversão e na preparação do caminho para o Senhor. A conversão cristã não é um peso estéril, mas uma mudança de direção que limpa o olhar, reordena prioridades e abre espaço para a ação transformadora de Deus na vida de cada um.`,
-    `Unindo todas essas páginas, a homilia nos convida a examinar como estamos cuidando da nossa vida espiritual e das nossas relações. Onde há dureza, falta de diálogo ou desânimo, a Palavra pede abertura; onde há fidelidade e desejo de servir, ela pede constância. ${encerramento}`
-  ].join('\n\n');
-
-  return limitarPalavrasAteCincoMinutos(corpo, LIMITE_PALAVRAS_HOMILIA);
-}
-
-let contadorVariacaoHomilia = 0;
-
-async function gerarHomiliaIA(forcar = false) {
-  if (forcar) contadorVariacaoHomilia++;
-
-  const endpoint = (document.getElementById('urlEndpointHomiliaIA')?.value || '').trim();
-  const statusEl = document.getElementById('statusHomiliaIA');
-  const alvoEl = document.getElementById('rito-homilia');
-
-  const dataStr = document.getElementById('dataEscolhida')?.value || '';
-  const leitura1 = (document.getElementById('rito-leitura1')?.textContent || '').trim();
-  const salmo = (document.getElementById('rito-salmo')?.textContent || '').trim();
-  const leitura2 = (document.getElementById('rito-leitura2')?.textContent || '').trim();
-  const evangelho = (document.getElementById('rito-evangelho')?.textContent || '').trim();
-
-  if (endpoint) {
-    if (statusEl) statusEl.textContent = 'Solicitando homilia ao endpoint configurado (limite de até cinco minutos)...';
-    try {
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          data: dataStr,
-          leitura1,
-          salmo,
-          leitura2,
-          evangelho,
-          duracaoMaximaMinutos: 5,
-          maxPalavras: LIMITE_PALAVRAS_HOMILIA,
-          forcar: Boolean(forcar)
-        })
-      });
-      if (resp.ok) {
-        const dados = await resp.json();
-        const bruto = dados.homilia || dados.reflexao || dados.texto || '';
-        if (bruto) {
-          const textoFinal = limitarPalavrasAteCincoMinutos(bruto, LIMITE_PALAVRAS_HOMILIA);
-          if (alvoEl) alvoEl.textContent = textoFinal;
-          if (statusEl) statusEl.textContent = 'Homilia gerada pelo endpoint externo (ajustada ao limite de até cinco minutos).';
-          return;
+            if (data.status === 'ok' && data.items && data.items.length > 0) {
+                data.items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'news-item';
+                    li.innerHTML = `<a href="${item.link}" target="_blank">${item.title}</a>`;
+                    newsList.appendChild(li);
+                });
+            } else {
+                newsList.innerHTML = `<li>${t.noNews}</li>`;
+            }
+        } catch (error) {
+            newsList.innerHTML = `<li>${t.errorNews}</li>`;
         }
-      }
-    } catch (_) {}
-  }
+    }
 
-  const textoLocal = sintetizarHomiliaContextual(dataStr, leitura1, salmo, leitura2, evangelho, contadorVariacaoHomilia);
-  if (alvoEl) alvoEl.textContent = textoLocal;
-  if (statusEl) {
-    statusEl.textContent = 'Homilia gerada com base nas leituras e no Evangelho (limite de até cinco minutos). Sem endpoint externo configurado ou offline, usa síntese local.';
-  }
-}
+    applyTranslations(currentLang);
+    loadNews();
 
-async function carregarLiturgiaData(forcar) {
-  const inputData = document.getElementById('dataEscolhida');
-  const dataStr = inputData && inputData.value ? inputData.value : new Date().toISOString().slice(0, 10);
-  if (inputData && !inputData.value) inputData.value = dataStr;
+    // --- ANIMAÇÃO DE PÁSSAROS, AVIÕES E MACACO ---
+    const canvas = document.getElementById('sky-canvas');
+    const ctx = canvas.getContext('2d');
 
-  const dataFmt = document.getElementById('dataLiturgica');
-  if (dataFmt) {
-    const partes = dataStr.split('-');
-    dataFmt.textContent = partes.length === 3 ? `Celebração do dia ${partes[2]} do mês ${partes[1]} de ${partes[0]}` : dataStr;
-  }
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-  const infoEl = document.getElementById('infoLiturgia');
-  if (infoEl) {
-    infoEl.textContent = forcar
-      ? 'Liturgia e homilia atualizadas para a celebração.'
-      : 'Liturgia e homilia preparadas para a celebração.';
-  }
+    class Bird {
+        constructor() {
+            this.reset(true);
+        }
 
-  await gerarHomiliaIA(Boolean(forcar));
-}
+        reset(initial = false) {
+            this.direction = Math.random() > 0.3 ? 1 : -1;
+            this.x = initial ? Math.random() * canvas.width : (this.direction === 1 ? -30 : canvas.width + 30);
+            this.y = Math.random() * (canvas.height * 0.65) + 20;
+            this.speed = (Math.random() * 1.2 + 0.8) * this.direction;
+            this.size = Math.random() * 4 + 4;
+            this.wingAngle = Math.random() * Math.PI * 2;
+            this.wingSpeed = Math.random() * 0.12 + 0.10;
+            this.verticalOffset = Math.random() * 100;
+        }
 
-window.addEventListener('DOMContentLoaded', () => {
-  const inputData = document.getElementById('dataEscolhida');
-  if (inputData && !inputData.value) {
-    inputData.value = new Date().toISOString().slice(0, 10);
-  }
-  const inputEnd = document.getElementById('urlEndpointHomiliaIA');
-  if (inputEnd) {
-    try {
-      inputEnd.value = localStorage.getItem(CHAVE_ENDPOINT_HOMILIA) || '';
-    } catch (_) {}
-  }
-  popularVozes();
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.onvoiceschanged = popularVozes;
-  }
-  inicializarInterfaceCanticos();
-  carregarLiturgiaData(false);
-});
+        update() {
+            this.x += this.speed;
+            this.wingAngle += this.wingSpeed;
+            this.y += Math.sin(this.x * 0.015 + this.verticalOffset) * 0.25;
+
+            if ((this.direction === 1 && this.x > canvas.width + 40) || 
+                (this.direction === -1 && this.x < -40)) {
+                this.reset(false);
+            }
+        }
+
+        draw() {
+            const flap = Math.sin(this.wingAngle) * (this.size * 0.7);
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            
+            ctx.strokeStyle = 'rgba(30, 35, 45, 0.75)';
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            
+            ctx.beginPath();
+            ctx.moveTo(-this.size, -flap);
+            ctx.quadraticCurveTo(-this.size * 0.4, -this.size * 0.4, 0, 0);
+            ctx.quadraticCurveTo(this.size * 0.4, -this.size * 0.4, this.size, -flap);
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+    }
+
+    class Plane {
+        constructor() {
+            this.reset(true);
+        }
+
+        reset(initial = false) {
+            this.direction = Math.random() > 0.5 ? 1 : -1;
+            this.x = initial ? Math.random() * canvas.width : (this.direction === 1 ? -150 : canvas.width + 150);
+            this.y = Math.random() * (canvas.height * 0.35) + 30;
+            this.speed = (Math.random() * 0.35 + 0.25) * this.direction;
+            this.scale = Math.random() * 0.4 + 0.45;
+            this.trailLength = Math.random() * 90 + 70;
+        }
+
+        update() {
+            this.x += this.speed;
+            if ((this.direction === 1 && this.x > canvas.width + 200) || 
+                (this.direction === -1 && this.x < -200)) {
+                this.reset(false);
+            }
+        }
+
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+
+            const grad = ctx.createLinearGradient(0, 0, -this.direction * this.trailLength, 0);
+            grad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2 * this.scale;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-this.direction * this.trailLength, 0);
+            ctx.stroke();
+
+            ctx.scale(this.direction * this.scale, this.scale);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 14, 2.2, 0, 0, Math.PI * 2);
+            ctx.moveTo(2, 0);
+            ctx.lineTo(-4, -12);
+            ctx.lineTo(-7, -12);
+            ctx.lineTo(-3, 0);
+            ctx.lineTo(-7, 12);
+            ctx.lineTo(-4, 12);
+            ctx.closePath();
+            ctx.moveTo(-10, 0);
+            ctx.lineTo(-14, -6);
+            ctx.lineTo(-12, 0);
+            ctx.fill();
+
+            ctx.restore();
+        }
+    }
+
+    class Monkey {
+        constructor() {
+            this.state = 'hidden';
+            this.timer = 180;
+            this.progress = 0;
+            this.edge = 'bottom';
+            this.pos = 0;
+            this.lookAngle = 0;
+        }
+
+        spawn() {
+            const edges = ['left', 'right', 'bottom'];
+            this.edge = edges[Math.floor(Math.random() * edges.length)];
+            
+            if (this.edge === 'bottom') {
+                this.pos = Math.random() * (canvas.width - 140) + 70;
+            } else {
+                this.pos = Math.random() * (canvas.height - 180) + 90;
+            }
+            
+            this.state = 'peeking_in';
+            this.progress = 0;
+            this.lookAngle = 0;
+        }
+
+        update() {
+            if (this.state === 'hidden') {
+                this.timer--;
+                if (this.timer <= 0) {
+                    this.spawn();
+                }
+            } else if (this.state === 'peeking_in') {
+                this.progress += 0.03;
+                if (this.progress >= 1) {
+                    this.progress = 1;
+                    this.state = 'looking';
+                    this.timer = Math.floor(Math.random() * 120) + 120;
+                }
+            } else if (this.state === 'looking') {
+                this.timer--;
+                this.lookAngle += 0.06;
+                if (this.timer <= 0) {
+                    this.state = 'peeking_out';
+                }
+            } else if (this.state === 'peeking_out') {
+                this.progress -= 0.03;
+                if (this.progress <= 0) {
+                    this.progress = 0;
+                    this.state = 'hidden';
+                    this.timer = Math.floor(Math.random() * 480) + 360;
+                }
+            }
+        }
+
+        draw() {
+            if (this.state === 'hidden' || this.progress <= 0) return;
+
+            ctx.save();
+            const ease = Math.sin(this.progress * Math.PI * 0.5);
+            const popDistance = ease * 36;
+
+            if (this.edge === 'bottom') {
+                ctx.translate(this.pos, canvas.height + 22 - popDistance);
+            } else if (this.edge === 'left') {
+                ctx.translate(-22 + popDistance, this.pos);
+                ctx.rotate(Math.PI / 2);
+            } else if (this.edge === 'right') {
+                ctx.translate(canvas.width + 22 - popDistance, this.pos);
+                ctx.rotate(-Math.PI / 2);
+            }
+
+            ctx.fillStyle = '#5c3a21';
+            ctx.beginPath();
+            ctx.arc(-20, -2, 8, 0, Math.PI * 2);
+            ctx.arc(20, -2, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#e5b887';
+            ctx.beginPath();
+            ctx.arc(-20, -2, 4.5, 0, Math.PI * 2);
+            ctx.arc(20, -2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#5c3a21';
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(-4, -17);
+            ctx.quadraticCurveTo(0, -25, 3, -17);
+            ctx.fill();
+
+            ctx.fillStyle = '#e5b887';
+            ctx.beginPath();
+            ctx.arc(-6, -3, 7, 0, Math.PI * 2);
+            ctx.arc(6, -3, 7, 0, Math.PI * 2);
+            ctx.ellipse(0, 6, 11, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-6, -3, 4.2, 0, Math.PI * 2);
+            ctx.arc(6, -3, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const eyeShift = Math.sin(this.lookAngle) * 1.8;
+            ctx.fillStyle = '#1a1a1a';
+            ctx.beginPath();
+            ctx.arc(-6 + eyeShift, -3, 2.1, 0, Math.PI * 2);
+            ctx.arc(6 + eyeShift, -3, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-6.6 + eyeShift, -3.8, 0.8, 0, Math.PI * 2);
+            ctx.arc(5.4 + eyeShift, -3.8, 0.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#4a2e1b';
+            ctx.beginPath();
+            ctx.arc(-2.5, 4, 1.2, 0, Math.PI * 2);
+            ctx.arc(2.5, 4, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#4a2e1b';
+            ctx.lineWidth = 1.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(0, 7, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e5b887';
+            ctx.strokeStyle = '#5c3a21';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.ellipse(-16, 13, 5, 3.2, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(16, 13, 5, 3.2, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+    }
+
+    const birds = Array.from({ length: 5 }, () => new Bird());
+    const planes = Array.from({ length: 2 }, () => new Plane());
+    const monkey = new Monkey();
+
+    function animateSky() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        planes.forEach(plane => {
+            plane.update();
+            plane.draw();
+        });
+
+        birds.forEach(bird => {
+            bird.update();
+            bird.draw();
+        });
+
+        monkey.update();
+        monkey.draw();
+
+        requestAnimationFrame(animateSky);
+    }
+
+    animateSky();
 </script>
 </body>
 </html>
