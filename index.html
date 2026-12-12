@@ -1,827 +1,1804 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lenium Navegador</title>
-    <style>
-        body { 
-            margin: 0; 
-            padding: 0; 
-            font-family: 'Segoe UI', sans-serif; 
-            background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920') no-repeat center center fixed; 
-            background-size: cover; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            min-height: 100vh; 
-            overflow: hidden;
-        }
-
-        /* Canvas de animação no fundo */
-        #sky-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
-        
-        .container { 
-            position: relative;
-            z-index: 1;
-            background: transparent; 
-            padding: 20px; 
-            border-radius: 20px; 
-            width: 95%; 
-            max-width: 640px; 
-            text-align: center; 
-        }
-
-        /* Cabeçalho minimizado e discreto */
-        .header { 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between; 
-            gap: 10px; 
-            margin-bottom: 18px; 
-            background: rgba(15, 20, 30, 0.62); 
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-            padding: 7px 14px; 
-            border-radius: 10px; 
-        }
-
-        .brand-group {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 8px;
-        }
-
-        .logo { width: 24px; height: 24px; object-fit: contain; }
-        h1 { 
-            color: #D4AF37; 
-            font-style: italic;
-            margin: 0; 
-            font-size: 16px; 
-            font-weight: 600;
-            letter-spacing: 0.4px;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.9); 
-        }
-
-        /* Seletor de Idiomas Compacto */
-        .lang-select {
-            background: rgba(10, 14, 22, 0.85);
-            color: #D4AF37;
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            border-radius: 6px;
-            padding: 4px 7px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.2s, background 0.2s;
-        }
-
-        .lang-select:hover, .lang-select:focus {
-            border-color: #f3d263;
-            background: rgba(20, 26, 38, 0.95);
-        }
-
-        .lang-select option {
-            background: #111622;
-            color: #f0f2f5;
-            font-weight: 600;
-        }
-
-        /* Janela de Busca com alto contraste */
-        .search-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-            width: 100%;
-            margin-bottom: 22px;
-            background: rgba(14, 19, 28, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 2px solid rgba(212, 175, 55, 0.65);
-            border-radius: 14px;
-            box-shadow: 
-                0 10px 25px rgba(0, 0, 0, 0.65),
-                inset 0 2px 6px rgba(0, 0, 0, 0.7);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-            box-sizing: border-box;
-        }
-
-        .search-wrapper:focus-within {
-            background: rgba(10, 14, 22, 0.94);
-            border-color: #f3d263;
-            box-shadow: 
-                0 12px 30px rgba(0, 0, 0, 0.75),
-                0 0 15px rgba(212, 175, 55, 0.45),
-                inset 0 2px 6px rgba(0, 0, 0, 0.8);
-        }
-
-        .search-icon {
-            padding-left: 16px;
-            font-size: 18px;
-            color: #D4AF37;
-            user-select: none;
-            pointer-events: none;
-        }
-
-        .search-wrapper input { 
-            width: 100%; 
-            padding: 16px 14px; 
-            font-size: 18px; 
-            font-weight: 500;
-            border: none;
-            outline: none;
-            background: transparent; 
-            color: #ffffff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-            box-sizing: border-box;
-        }
-
-        .search-wrapper input::placeholder { 
-            color: rgba(235, 240, 245, 0.65); 
-            font-weight: 400;
-        }
-
-        .clear-btn {
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #e0e0e0;
-            font-size: 14px;
-            font-weight: bold;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            margin-right: 12px;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            box-shadow: none;
-            flex-shrink: 0;
-            transition: background 0.15s ease, color 0.15s ease;
-        }
-
-        .clear-btn:hover {
-            background: rgba(212, 175, 55, 0.35);
-            color: #ffffff;
-        }
-
-        /* Botões em alto relevo e 3D */
-        .buttons {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 24px;
-            perspective: 800px;
-        }
-
-        .buttons button {
-            position: relative;
-            padding: 12px 22px;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            background: linear-gradient(180deg, rgba(35, 42, 56, 0.9) 0%, rgba(20, 25, 35, 0.92) 52%, rgba(10, 13, 20, 0.96) 100%);
-            color: #D4AF37;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-            border: 1px solid rgba(212, 175, 55, 0.6);
-            border-top: 1px solid rgba(255, 255, 255, 0.45);
-            border-radius: 10px;
-            box-shadow:
-                0 5px 0 rgba(10, 12, 18, 0.95),
-                0 10px 18px rgba(0, 0, 0, 0.55),
-                inset 0 1px 1px rgba(255, 255, 255, 0.3),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
-            transform: translateY(0);
-            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease, color 0.2s ease;
-        }
-
-        .buttons button:hover {
-            background: linear-gradient(180deg, rgba(50, 58, 75, 0.95) 0%, rgba(28, 34, 46, 0.95) 55%, rgba(14, 18, 26, 0.98) 100%);
-            color: #f8dc75;
-            transform: translateY(-2px);
-            box-shadow:
-                0 7px 0 rgba(10, 12, 18, 0.95),
-                0 14px 22px rgba(0, 0, 0, 0.6),
-                inset 0 1px 2px rgba(255, 255, 255, 0.45),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
-        }
-
-        .buttons button:active {
-            transform: translateY(4px);
-            box-shadow:
-                0 1px 0 rgba(10, 12, 18, 0.95),
-                0 3px 6px rgba(0, 0, 0, 0.45),
-                inset 0 2px 5px rgba(0, 0, 0, 0.7);
-        }
-
-        .buttons button.ai-btn {
-            background: linear-gradient(180deg, rgba(147, 51, 234, 0.88) 0%, rgba(107, 33, 168, 0.92) 55%, rgba(59, 7, 100, 0.96) 100%);
-            color: #ffffff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-            border: 1px solid rgba(192, 132, 252, 0.75);
-            border-top: 1px solid rgba(233, 213, 255, 0.7);
-            box-shadow:
-                0 5px 0 rgba(46, 16, 101, 0.95),
-                0 10px 18px rgba(0, 0, 0, 0.55),
-                inset 0 1px 1px rgba(255, 255, 255, 0.4),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
-        }
-
-        .buttons button.ai-btn:hover {
-            background: linear-gradient(180deg, rgba(168, 85, 247, 0.95) 0%, rgba(126, 34, 206, 0.95) 55%, rgba(68, 12, 114, 0.98) 100%);
-            color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow:
-                0 7px 0 rgba(46, 16, 101, 0.98),
-                0 14px 22px rgba(0, 0, 0, 0.62),
-                inset 0 1px 2px rgba(255, 255, 255, 0.55),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
-        }
-
-        .buttons button.ai-btn:active {
-            transform: translateY(4px);
-            box-shadow:
-                0 1px 0 rgba(46, 16, 101, 0.98),
-                0 3px 6px rgba(0, 0, 0, 0.5),
-                inset 0 2px 5px rgba(0, 0, 0, 0.7);
-        }
-
-        /* Caixa de Notícias */
-        .news-box {
-            background: rgba(14, 19, 28, 0.82);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(212, 175, 55, 0.4);
-            border-radius: 14px;
-            padding: 16px;
-            color: #fff;
-            text-align: left;
-            max-height: 230px;
-            overflow-y: auto;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-        }
-
-        .news-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #D4AF37;
-            margin-bottom: 12px;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-            padding-bottom: 6px;
-        }
-
-        .news-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .news-item {
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .news-item:last-child {
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
-        }
-
-        .news-item a {
-            color: #f0f2f5;
-            text-decoration: none;
-            font-size: 14px;
-            line-height: 1.4;
-            display: block;
-            transition: color 0.2s;
-        }
-
-        .news-item a:hover {
-            color: #f3d263;
-            text-decoration: underline;
-        }
-
-        .news-box::-webkit-scrollbar {
-            width: 6px;
-        }
-        .news-box::-webkit-scrollbar-thumb {
-            background: rgba(212, 175, 55, 0.45);
-            border-radius: 3px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1714">
+<title>Missa Virtual Completa</title>
+<style>
+:root{
+  --bg-1:#0d1714;
+  --bg-2:#20372d;
+  --bg:#101b18;
+  --panel:#1b2b25ed;
+  --subpanel:#13211c;
+  --gold:#d8bd78;
+  --cream:#f6f0df;
+  --muted:#c7c0ad;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,var(--bg-1),var(--bg-2));color:var(--cream);font:16px/1.55 Georgia,serif;transition:background .35s ease}
+header{text-align:center;padding:24px 16px 18px;border-bottom:1px solid #ffffff20;background:#0b1512aa}
+header .cross{font-size:32px;color:var(--gold)}
+h1{margin:4px 0;color:var(--gold);font-size:clamp(24px,5vw,40px)}
+header p{margin:4px;color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:20px;display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid #d8bd7840;border-radius:18px;padding:20px;box-shadow:0 12px 30px #0004}
+h2{color:var(--gold);margin:0 0 10px;font-size:22px}
+h3{color:#e5ce8e;margin:14px 0 6px;font-size:18px}
+.meta{color:var(--muted);font-size:14px}
+.avatar-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.avatar{width:140px;height:160px;border-radius:48% 48% 20% 20%;background:linear-gradient(#eee3cb 0 35%,#6c2528 36% 100%);position:relative;display:grid;place-items:start center;border:3px solid var(--gold);flex:none;overflow:hidden}
+.avatar:before{content:"";position:absolute;top:8px;width:78px;height:28px;border-radius:50% 50% 20% 20%;background:#e8e1d1;z-index:2}
+.avatar:after{content:"✝";position:absolute;top:98px;color:var(--gold);font-size:28px}
+.avatar .face{position:absolute;top:26px;width:64px;height:74px;border-radius:48%;background:#c98f69;border:2px solid #714d3c;z-index:1}
+.face:before{content:"";position:absolute;top:28px;left:12px;width:7px;height:4px;border-radius:50%;background:#34251e;box-shadow:29px 0 #34251e}
+.face:after{content:"";position:absolute;top:47px;left:26px;width:12px;height:5px;border-radius:50%;background:#713c36}
+.face i,.face b{position:absolute;top:34px;left:8px;width:19px;height:10px;border-top:4px solid #eee;border-radius:50%}
+.face b{left:36px}
+.face em{position:absolute;top:41px;left:23px;width:17px;height:17px;border-right:3px solid #855d48;border-radius:50%}
+.avatar.talking .face:after{animation:mouth .22s infinite alternate}
+@keyframes mouth{from{height:3px;width:10px}to{height:12px;width:14px;left:25px}}
+.avatar .stole{position:absolute;top:90px;width:20px;height:68px;background:var(--gold);transform:rotate(15deg);z-index:2}
+.speech{flex:1;min-width:240px}
+.controls,.grid-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+label{font-size:14px;color:var(--muted)}
+select,input[type="date"],input[type="range"],input[type="text"]{padding:8px 10px;border-radius:10px;background:#f6f0df;color:#182b25;border:0;max-width:100%}
+input[type="color"]{width:44px;height:36px;padding:2px;border-radius:10px;border:1px solid #d8bd7860;background:#f6f0df;cursor:pointer}
+button{border:0;border-radius:30px;padding:11px 16px;background:var(--gold);color:#17231d;font-weight:bold;font-size:14px;cursor:pointer}
+button.secondary{background:#355344;color:#fff;border:1px solid #8da995}
+button.small{padding:7px 12px;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus{outline:3px solid #fff;outline-offset:2px}
+.reading{white-space:pre-wrap}
+.citation{color:var(--gold);font-weight:bold}
+.prayer{text-align:center;font-style:italic;color:#eee2c4}
+.reflection-box{margin-top:18px;padding:16px;border:1px solid #d8bd7860;border-radius:14px;background:var(--subpanel)}
+.reflection-box h3{margin-top:0}
+.reflection-box .reading{max-height:360px;overflow:auto;padding-right:6px}
+.cantico-box{margin:12px 0 6px;padding:12px 14px;border-left:3px solid var(--gold);border-radius:10px;background:var(--subpanel)}
+.cantico-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.cantico-toggle{display:inline-flex;align-items:center;gap:8px;color:var(--cream);font-size:14px;cursor:pointer}
+.cantico-letra{margin-top:8px;font-style:italic;color:#e6dcc2;font-size:14px;white-space:pre-line}
+.cantico-player{margin-top:8px;width:100%;max-width:460px;height:36px}
+.cantico-box.desativado .cantico-letra,.cantico-box.desativado select,.cantico-box.desativado .cantico-player{opacity:.55}
+.pasta-box{margin-top:12px;padding:12px;border:1px solid #d8bd7845;border-radius:12px;background:var(--subpanel)}
+footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+</style>
 </head>
 <body>
-
-<canvas id="sky-canvas"></canvas>
-
-<div class="container">
-    <div class="header">
-        <div class="brand-group">
-            <img src="https://i.ibb.co/fGPvnNkr/icone.png" alt="Icone" class="logo">
-            <h1 id="app-title">Lenium Navegador</h1>
-            <img src="https://i.ibb.co/n8Dvmqbr/logo.png" alt="Logo Lenium" class="logo">
-        </div>
-        <select id="lang-select" class="lang-select" aria-label="Idioma / Language" onchange="changeLanguage(this.value)">
-            <option value="pt">🇧🇷 PT</option>
-            <option value="en">🇺🇸 EN</option>
-            <option value="es">🇪🇸 ES</option>
-            <option value="fr">🇫🇷 FR</option>
-            <option value="vi">🇻🇳 VI</option>
-        </select>
+<header>
+ <div class="cross">✝</div>
+ <h1>Missa Virtual Completa</h1>
+ <p>Acompanhamento litúrgico em ordem com leitura em voz alta</p>
+ <p id="dataLiturgica" class="citation"></p>
+</header>
+<main>
+<section class="card" id="sec-controle">
+ <h2>Controle de Celebração e Voz</h2>
+ <div class="avatar-wrap">
+  <div class="avatar" id="avatar" role="img" aria-label="Avatar ilustrado de celebrante"><span class="stole"></span><span class="face"><i></i><b></b><em></em></span></div>
+  <div class="speech">
+   <p id="statusLeitura" class="meta">Pronto para iniciar a leitura completa da celebração.</p>
+   <div class="controls">
+    <button type="button" onclick="lerMissaCompleta()">▶ Ler Missa inteira</button>
+    <button type="button" class="secondary" onclick="pausarRetomar()">⏸ Pausar / Continuar</button>
+    <button type="button" class="secondary" id="btnPararMusicaContinuar" onclick="pararMusicaEContinuarMissa()" disabled>⏹ Parar música e continuar missa</button>
+    <button type="button" class="secondary" onclick="pararFala()">■ Parar tudo</button>
+   </div>
+   <div class="grid-controls">
+    <div>
+     <label for="seletorVoz">Voz:</label><br>
+     <select id="seletorVoz" onchange="aoTrocarVoz()"></select>
     </div>
-    
-    <div class="search-wrapper">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="query" placeholder="O que deseja buscar?" autocomplete="off" autofocus>
-        <button type="button" id="clear-btn" class="clear-btn" title="Limpar busca" onclick="clearSearch()">✕</button>
+    <div>
+     <label for="seletorIdioma" data-i18n="label_idioma">Idioma:</label><br>
+     <select id="seletorIdioma" onchange="alterarIdioma(this.value)">
+      <option value="pt-BR">Português (Brasil)</option>
+      <option value="en-US">English (US)</option>
+      <option value="es-ES">Español</option>
+      <option value="it-IT">Italiano</option>
+      <option value="fr-FR">Français</option>
+      <option value="la">Latina (Latim)</option>
+     </select>
     </div>
-    
-    <div class="buttons">
-        <button onclick="search('google')">Google</button>
-        <button onclick="search('duckduckgo')">DuckDuckGo</button>
-        <button onclick="search('bing')">Bing</button>
-        <button class="ai-btn" onclick="openGemini()">Gemini AI</button>
+    <div>
+     <label for="temaCorFundo" data-i18n="label_tema_cor">Cor de fundo:</label><br>
+     <select id="temaCorFundo" onchange="aplicarTemaPredefinido(this.value)">
+      <option value="verde">Verde Litúrgico</option>
+      <option value="roxo">Roxo Quaresmal</option>
+      <option value="vermelho">Vermelho Pentecostes</option>
+      <option value="azul">Azul Mariano</option>
+      <option value="dourado">Dourado Solene</option>
+      <option value="escuro">Noite / Alto Contraste</option>
+      <option value="personalizado">Personalizado...</option>
+     </select>
     </div>
+    <div>
+     <label for="corFundo1" data-i18n="label_cor1">Fundo 1:</label><br>
+     <input id="corFundo1" type="color" value="#0d1714" oninput="aplicarCorPersonalizada()">
+    </div>
+    <div>
+     <label for="corFundo2" data-i18n="label_cor2">Fundo 2:</label><br>
+     <input id="corFundo2" type="color" value="#20372d" oninput="aplicarCorPersonalizada()">
+    </div>
+    <div>
+     <label for="ritmoVoz">Ritmo (<span id="valorRitmo">0.95x</span>):</label><br>
+     <input id="ritmoVoz" type="range" min="0.6" max="1.4" step="0.05" value="0.95" oninput="atualizarRitmo()">
+    </div>
+    <div>
+     <label for="dataEscolhida">Data da celebração:</label><br>
+     <input id="dataEscolhida" type="date" onchange="carregarLiturgiaData()">
+    </div>
+    <div>
+     <br>
+     <button type="button" class="secondary" onclick="carregarLiturgiaData(true)">↻ Atualizar agora</button>
+    </div>
+   </div>
 
-    <div class="news-box">
-        <div id="news-title" class="news-title">Notícias em Tempo Real</div>
-        <ul id="news-list" class="news-list">
-            <li>Carregando notícias...</li>
-        </ul>
+   <div class="pasta-box">
+    <label for="caminhoPastaCanticos"><strong>Pasta dos cânticos / MP3 (opcional)</strong> (caminho/URL relativa ou pasta local):</label>
+    <div class="controls" style="margin-top:6px">
+     <input id="caminhoPastaCanticos" type="text" placeholder="Ex.: ./canticos ou canticos/" style="min-width:240px;flex:1" onchange="definirPastaCanticos(this.value)">
+     <button type="button" class="secondary small" onclick="aplicarPastaCanticos()">Carregar pasta</button>
+     <label class="secondary small" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:30px;cursor:pointer;color:#fff">
+      📁 Escolher pasta local
+      <input id="seletorPastaLocal" type="file" webkitdirectory directory multiple accept=".txt,.md,.json,.mp3,.ogg,.wav,.m4a,audio/*,text/*" style="display:none" onchange="carregarPastaLocalArquivos(this.files)">
+     </label>
     </div>
-</div>
+    <p id="infoPastaCanticos" class="meta" style="margin:6px 0 0"></p>
+   </div>
 
+   <p id="infoLiturgia" class="meta"></p>
+  </div>
+ </div>
+</section>
+
+<section class="card" data-rito="Ritos Iniciais">
+ <h2>1. Ritos Iniciais</h2>
+
+ <div class="cantico-box" data-cantico-evento="rito-acolhida"></div>
+ <h3>Acolhida e Saudação</h3>
+ <div class="reading" id="rito-acolhida">Reunimo-nos em nome do Pai, do Filho e do Espírito Santo. A graça e a paz de Deus estejam conosco. Preparemos o coração para escutar a Palavra e celebrar este momento de oração.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-penitencial"></div>
+ <h3>Ato Penitencial</h3>
+ <div class="reading" id="rito-penitencial">Reconheçamos com humildade nossas falhas, omissões e limitações diante de Deus e dos irmãos, pedindo misericórdia para caminhar com sinceridade.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-gloria"></div>
+ <h3>Glória a Deus</h3>
+ <div class="reading" id="rito-gloria">Louvamos a Deus nas alturas, bendizemos a sua glória e agradecemos pelo dom da vida, da paz e da salvação oferecida a toda a humanidade.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-coleta"></div>
+ <h3>Oração do Dia (Coleta)</h3>
+ <p class="citation" id="ref-coleta">Oração da celebração</p>
+ <div class="reading" id="rito-coleta">Ó Deus, orientai nossos passos e pensamentos segundo a vossa vontade, para que possamos responder ao vosso chamado com fidelidade e amor.</div>
+</section>
+
+<section class="card" data-rito="Liturgia da Palavra">
+ <h2>2. Liturgia da Palavra</h2>
+
+ <div class="cantico-box" data-cantico-evento="rito-leitura1"></div>
+ <h3>Primeira Leitura</h3>
+ <p class="citation" id="ref-leitura1">Leitura do dia</p>
+ <div class="reading" id="rito-leitura1">A escuta da Palavra desperta a fé e convida a testemunhar o amor de Deus nas escolhas cotidianas.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-salmo"></div>
+ <h3>Salmo Responsorial</h3>
+ <p class="citation" id="ref-salmo">Salmo do dia</p>
+ <div class="reading" id="rito-salmo">A criação inteira proclama a grandeza do Senhor e anuncia suas obras em todo o tempo.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-leitura2"></div>
+ <h3>Segunda Leitura</h3>
+ <p class="citation" id="ref-leitura2">Quando prevista na celebração</p>
+ <div class="reading" id="rito-leitura2">Nesta data, a liturgia concentra-se na primeira leitura, no salmo e no Evangelho.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-aclamacao"></div>
+ <h3>Aclamação ao Evangelho</h3>
+ <div class="reading" id="rito-aclamacao">Aleluia. Disponhamos o coração para acolher a Palavra que ilumina o caminho e orienta a nossa resposta a Cristo.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-evangelho"></div>
+ <h3>Evangelho</h3>
+ <p class="citation" id="ref-evangelho">Evangelho do dia</p>
+ <div class="reading" id="rito-evangelho">Jesus passa ao encontro de pessoas em seu trabalho diário e faz um convite direto para segui-lo e participar de sua missão.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-homilia"></div>
+ <h3>Homilia / Reflexão breve</h3>
+ <div class="reading" id="rito-homilia">Seguir o Senhor pede desapego do que nos prende — como medos, mágoas e comodismo — e coragem para agir com caridade e simplicidade no dia a dia.</div>
+
+ <div class="reflection-box">
+  <h3>Comentário do Evangelho — reflexão opcional (aprox. 5 minutos)</h3>
+  <p class="meta">Uma meditação contextualizada a partir do Evangelho do dia. Não faz parte da leitura automática da missa.</p>
+  <div class="pasta-box" style="margin:10px 0">
+   <label for="urlEndpointReflexaoIA"><strong>Endpoint da IA (backend próprio)</strong> (opcional — se vazio ou offline, usa modelo contextual local):</label>
+   <div class="controls" style="margin-top:6px">
+    <input id="urlEndpointReflexaoIA" type="text" placeholder="Ex.: https://seu-servidor.com/api/reflexao-evangelho" style="min-width:260px;flex:1" onchange="salvarEndpointReflexaoIA(this.value)">
+    <button type="button" class="secondary small" onclick="regenerarReflexaoIA(true)">↻ Gerar nova reflexão</button>
+   </div>
+   <p id="statusReflexaoIA" class="meta" style="margin:6px 0 0"></p>
+  </div>
+  <div class="reading" id="comentario-longo">Selecione ou atualize a data da celebração para preparar a reflexão do Evangelho.</div>
+  <div class="controls">
+   <button type="button" onclick="ouvirComentarioLongo()">▶ Ouvir reflexão de 5 minutos</button>
+   <button type="button" class="secondary" onclick="pararFala()">■ Parar tudo</button>
+  </div>
+ </div>
+</section>
+
+<section class="card" data-rito="Liturgia Eucarística">
+ <h2>3. Liturgia Eucarística</h2>
+
+ <div class="cantico-box" data-cantico-evento="rito-oferendas"></div>
+ <h3>Preparação das Oferendas</h3>
+ <div class="reading" id="rito-oferendas">Apresentamos a Deus os frutos do trabalho e da vida, pedindo que nossa entrega seja acolhida com espírito sincero.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-eucaristica"></div>
+ <h3>Oração Eucarística e Aclamação</h3>
+ <div class="reading" id="rito-eucaristica">Demos graças ao Senhor nosso Deus. Santo é o Senhor, Deus do universo. Anunciamos e proclamamos a memória da entrega de Cristo por nós.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-comunhao"></div>
+ <h3>Rito da Comunhão</h3>
+ <div class="reading" id="rito-comunhao">Unidos como filhos e filhas de Deus, rezamos pedindo o pão de cada dia, o perdão mútuo e a paz, preparando-nos para a comunhão espiritual.</div>
+</section>
+
+<section class="card" data-rito="Ritos Finais">
+ <h2>4. Ritos Finais</h2>
+
+ <div class="cantico-box" data-cantico-evento="rito-pos-comunhao"></div>
+ <h3>Oração depois da Comunhão</h3>
+ <div class="reading" id="rito-pos-comunhao">Senhor, que o alimento espiritual recebido fortaleça a nossa fé e nos ajude a viver em comunhão.</div>
+
+ <div class="cantico-box" data-cantico-evento="rito-bencao"></div>
+ <h3>Bênção e Despedida</h3>
+ <div class="reading" id="rito-bencao">Que o Senhor nos abençoe e nos guarde, conceda paz ao nosso coração e nos envie a viver o Evangelho. Amém. Em nome do Pai, do Filho e do Espírito Santo. Amém. Ide em paz, e que o Senhor nos acompanhe.</div>
+</section>
+</main>
+<footer>Missa Virtual Completa · Estrutura de oração e leitura em voz alta</footer>
 <script>
-    // --- DICIONÁRIO DE IDIOMAS ---
-    const translations = {
-        pt: {
-            htmlLang: 'pt-br',
-            title: 'Lenium Navegador',
-            placeholder: 'O que deseja buscar?',
-            clearTitle: 'Limpar busca',
-            newsTitle: 'Notícias em Tempo Real',
-            loadingNews: 'Carregando notícias...',
-            noNews: 'Não foi possível carregar as notícias.',
-            errorNews: 'Erro ao carregar notícias.',
-            geminiAlert: 'Sua pergunta foi copiada! Cole-a (Ctrl+V) na caixa de texto do Gemini.',
-            rssParams: 'hl=pt-BR&gl=BR&ceid=BR:pt-419'
-        },
-        en: {
-            htmlLang: 'en',
-            title: 'Lenium Browser',
-            placeholder: 'What do you want to search?',
-            clearTitle: 'Clear search',
-            newsTitle: 'Real-Time News',
-            loadingNews: 'Loading news...',
-            noNews: 'Could not load news.',
-            errorNews: 'Error loading news.',
-            geminiAlert: 'Your question has been copied! Paste it (Ctrl+V) into the Gemini text box.',
-            rssParams: 'hl=en-US&gl=US&ceid=US:en'
-        },
-        es: {
-            htmlLang: 'es',
-            title: 'Lenium Navegador',
-            placeholder: '¿Qué deseas buscar?',
-            clearTitle: 'Limpiar búsqueda',
-            newsTitle: 'Noticias en Tiempo Real',
-            loadingNews: 'Cargando noticias...',
-            noNews: 'No se pudieron cargar las noticias.',
-            errorNews: 'Error al cargar noticias.',
-            geminiAlert: '¡Tu pregunta ha sido copiada! Pégala (Ctrl+V) en el cuadro de texto de Gemini.',
-            rssParams: 'hl=es-419&gl=ES&ceid=ES:es'
-        },
-        fr: {
-            htmlLang: 'fr',
-            title: 'Navigateur Lenium',
-            placeholder: 'Que souhaitez-vous rechercher ?',
-            clearTitle: 'Effacer la recherche',
-            newsTitle: 'Actualités en Temps Réel',
-            loadingNews: 'Chargement des actualités...',
-            noNews: 'Impossible de charger les actualités.',
-            errorNews: 'Erreur lors du chargement des actualités.',
-            geminiAlert: 'Votre question a été copiée ! Collez-la (Ctrl+V) dans la zone de texte de Gemini.',
-            rssParams: 'hl=fr&gl=FR&ceid=FR:fr'
-        },
-        vi: {
-            htmlLang: 'vi',
-            title: 'Trình duyệt Lenium',
-            placeholder: 'Bạn muốn tìm kiếm gì?',
-            clearTitle: 'Xóa tìm kiếm',
-            newsTitle: 'Tin tức Thời gian thực',
-            loadingNews: 'Đang tải tin tức...',
-            noNews: 'Không thể tải tin tức.',
-            errorNews: 'Lỗi khi tải tin tức.',
-            geminiAlert: 'Câu hỏi của bạn đã được sao chép! Hãy dán (Ctrl+V) vào ô nhập văn bản của Gemini.',
-            rssParams: 'hl=vi&gl=VN&ceid=VN:vi'
+const CHAVE_CONFIG_CANTICOS = 'missa_virtual_pasta_canticos_v5';
+const CHAVE_APARENCIA = 'missa_virtual_aparencia_v1';
+
+const LETRAS_RESERVA_PADRAO = {
+  '01-acolhida.mp3': 'Reunidos aqui estamos para celebrar a fé, em nome do Pai, do Filho e do Espírito de amor.',
+  '02-penitencial.mp3': 'Senhor, que viestes salvar os corações arrependidos, tende piedade de nós.',
+  '03-gloria.mp3': 'Glória a Deus nas alturas e paz na terra aos seus amados; nós vos louvamos e bendizemos.',
+  '04-coleta.mp3': 'Escuta, Senhor, a nossa oração e guia os nossos caminhos na tua vontade.',
+  '05-palavra.mp3': 'Fala, Senhor, que o teu servo escuta; tens palavras de vida eterna.',
+  '06-salmo.mp3': 'O Senhor é o meu pastor, nada me faltará; em verdes pastagens ele me faz repousar.',
+  '07-aclamacao.mp3': 'Aleluia, aleluia, a Palavra do Senhor vai ser proclamada; aleluia, aleluia.',
+  '08-meditacao.mp3': 'Guarda o meu coração no silêncio da tua presença, para que eu viva o que escutei.',
+  '09-oferendas.mp3': 'Bendito sejas, Senhor, pelo pão e pelo vinho, frutos da terra e do nosso trabalho.',
+  '10-santo.mp3': 'Santo, santo, santo é o Senhor, Deus do universo; o céu e a terra proclamam a vossa glória.',
+  '11-comunhao.mp3': 'Eis o pão da vida que desceu do céu; quem dele comer viverá para sempre.',
+  '12-pos-comunhao.mp3': 'Graças dou a ti, Senhor, pelo alimento que fortalece a nossa caminhada.',
+  '13-despedida.mp3': 'Ide em paz e que o Senhor vos acompanhe; levai a paz e o amor a todos os irmãos.'
+};
+
+const PADRAO_POR_EVENTO = {
+  'rito-acolhida': { ativo: false, arquivo: '01-acolhida.mp3' },
+  'rito-penitencial': { ativo: false, arquivo: '02-penitencial.mp3' },
+  'rito-gloria': { ativo: false, arquivo: '03-gloria.mp3' },
+  'rito-coleta': { ativo: false, arquivo: '04-coleta.mp3' },
+  'rito-leitura1': { ativo: false, arquivo: '05-palavra.mp3' },
+  'rito-salmo': { ativo: false, arquivo: '06-salmo.mp3' },
+  'rito-leitura2': { ativo: false, arquivo: '05-palavra.mp3' },
+  'rito-aclamacao': { ativo: false, arquivo: '07-aclamacao.mp3' },
+  'rito-evangelho': { ativo: false, arquivo: '05-palavra.mp3' },
+  'rito-homilia': { ativo: false, arquivo: '08-meditacao.mp3' },
+  'rito-oferendas': { ativo: false, arquivo: '09-oferendas.mp3' },
+  'rito-eucaristica': { ativo: false, arquivo: '10-santo.mp3' },
+  'rito-comunhao': { ativo: false, arquivo: '11-comunhao.mp3' },
+  'rito-pos-comunhao': { ativo: false, arquivo: '12-pos-comunhao.mp3' },
+  'rito-bencao': { ativo: false, arquivo: '13-despedida.mp3' }
+};
+
+const TEMAS_CORES = {
+  verde:    { bg1: '#0d1714', bg2: '#20372d', panel: '#1b2b25ed', sub: '#13211c' },
+  roxo:     { bg1: '#170e24', bg2: '#331d4d', panel: '#26173bed', sub: '#1c112b' },
+  vermelho: { bg1: '#240d0f', bg2: '#4a191d', panel: '#361417ed', sub: '#280e11' },
+  azul:     { bg1: '#0c1829', bg2: '#1b3559', panel: '#152842ed', sub: '#0f1e33' },
+  dourado:  { bg1: '#21190c', bg2: '#453518', panel: '#332713ed', sub: '#261d0e' },
+  escuro:   { bg1: '#09090b', bg2: '#18181b', panel: '#141417f2', sub: '#0e0e11' }
+};
+
+const DICIONARIO_I18N = {
+  'pt-BR': {
+    titulo: 'Missa Virtual Completa',
+    subtitulo: 'Acompanhamento litúrgico em ordem com leitura em voz alta',
+    label_idioma: 'Idioma:',
+    label_tema_cor: 'Cor de fundo:',
+    label_cor1: 'Fundo 1:',
+    label_cor2: 'Fundo 2:',
+    btn_ler: '▶ Ler Missa inteira',
+    btn_pausar: '⏸ Pausar / Continuar',
+    btn_parar_musica: '⏹ Parar música e continuar missa',
+    btn_parar_tudo: '■ Parar tudo',
+    rito1: '1. Ritos Iniciais',
+    rito2: '2. Liturgia da Palavra',
+    rito3: '3. Liturgia Eucarística',
+    rito4: '4. Ritos Finais',
+    acolhida: 'Reunimo-nos em nome do Pai, do Filho e do Espírito Santo. A graça e a paz de Deus estejam conosco. Preparemos o coração para escutar a Palavra e celebrar este momento de oração.',
+    bencao: 'Que o Senhor nos abençoe e nos guarde, conceda paz ao nosso coração e nos envie a viver o Evangelho. Amém. Em nome do Pai, do Filho e do Espírito Santo. Amém. Ide em paz, e que o Senhor nos acompanhe.'
+  },
+  'en-US': {
+    titulo: 'Complete Virtual Mass',
+    subtitulo: 'Liturgical celebration in order with read-aloud narration',
+    label_idioma: 'Language:',
+    label_tema_cor: 'Background color:',
+    label_cor1: 'Color 1:',
+    label_cor2: 'Color 2:',
+    btn_ler: '▶ Read Entire Mass',
+    btn_pausar: '⏸ Pause / Resume',
+    btn_parar_musica: '⏹ Stop music & continue Mass',
+    btn_parar_tudo: '■ Stop all',
+    rito1: '1. Introductory Rites',
+    rito2: '2. Liturgy of the Word',
+    rito3: '3. Liturgy of the Eucharist',
+    rito4: '4. Concluding Rites',
+    acolhida: 'We gather in the name of the Father, and of the Son, and of the Holy Spirit. May the grace and peace of God be with us. Let us prepare our hearts to listen to the Word and celebrate this moment of prayer.',
+    bencao: 'May the Lord bless us and keep us, grant peace to our hearts, and send us forth to live the Gospel. Amen. In the name of the Father, and of the Son, and of the Holy Spirit. Amen. Go in peace.'
+  },
+  'es-ES': {
+    titulo: 'Misa Virtual Completa',
+    subtitulo: 'Acompañamiento litúrgico en orden con lectura en voz alta',
+    label_idioma: 'Idioma:',
+    label_tema_cor: 'Color de fondo:',
+    label_cor1: 'Fondo 1:',
+    label_cor2: 'Fondo 2:',
+    btn_ler: '▶ Leer Misa completa',
+    btn_pausar: '⏸ Pausar / Continuar',
+    btn_parar_musica: '⏹ Detener música y continuar misa',
+    btn_parar_tudo: '■ Detener todo',
+    rito1: '1. Ritos Iniciales',
+    rito2: '2. Liturgia de la Palabra',
+    rito3: '3. Liturgia Eucarística',
+    rito4: '4. Ritos Finales',
+    acolhida: 'Nos reunimos en el nombre del Padre, del Hijo y del Espíritu Santo. La gracia y la paz de Dios estén con nosotros. Preparemos el corazón para escuchar la Palabra y celebrar este momento de oración.',
+    bencao: 'Que el Señor nos bendiga y nos guarde, conceda paz a nuestro corazón y nos envíe a vivir el Evangelio. Amén. En el nombre del Padre, del Hijo y del Espíritu Santo. Amén. Id en paz.'
+  },
+  'it-IT': {
+    titulo: 'Messa Virtuale Completa',
+    subtitulo: 'Celebrazione liturgica in ordine con lettura ad alta voce',
+    label_idioma: 'Lingua:',
+    label_tema_cor: 'Colore di sfondo:',
+    label_cor1: 'Sfondo 1:',
+    label_cor2: 'Sfondo 2:',
+    btn_ler: '▶ Leggi tutta la Messa',
+    btn_pausar: '⏸ Pausa / Riprendi',
+    btn_parar_musica: '⏹ Ferma musica e continua Messa',
+    btn_parar_tudo: '■ Ferma tutto',
+    rito1: '1. Riti di Introduzione',
+    rito2: '2. Liturgia della Parola',
+    rito3: '3. Liturgia Eucaristica',
+    rito4: '4. Riti di Conclusione',
+    acolhida: 'Ci riuniamo nel nome del Padre, del Figlio e dello Spirito Santo. La grazia e la pace di Dio siano con noi. Prepariamo il cuore ad ascoltare la Parola e a vivere questo momento di preghiera.',
+    bencao: 'Il Signore ci benedica e ci custodisca, doni pace al nostro cuore e ci mandi a vivere il Vangelo. Amen. Nel nome del Padre, del Figlio e dello Spirito Santo. Amen. Andate in pace.'
+  },
+  'fr-FR': {
+    titulo: 'Messe Virtuelle Complète',
+    subtitulo: 'Accompagnement liturgique dans l’ordre avec lecture à voix haute',
+    label_idioma: 'Langue :',
+    label_tema_cor: 'Couleur de fond :',
+    label_cor1: 'Fond 1 :',
+    label_cor2: 'Fond 2 :',
+    btn_ler: '▶ Lire toute la Messe',
+    btn_pausar: '⏸ Pause / Reprendre',
+    btn_parar_musica: '⏹ Arrêter la musique et continuer',
+    btn_parar_tudo: '■ Tout arrêter',
+    rito1: '1. Rites initiaux',
+    rito2: '2. Liturgie de la Parole',
+    rito3: '3. Liturgie eucharistique',
+    rito4: '4. Rites de conclusion',
+    acolhida: 'Nous nous réunissons au nom du Père, du Fils et du Saint-Esprit. Que la grâce et la paix de Dieu soient avec nous. Préparons nos cœurs à écouter la Parole et à vivre ce temps de prière.',
+    bencao: 'Que le Seigneur nous bénisse et nous garde, accorde la paix à nos cœurs et nous envoie vivre l’Évangile. Amen. Au nom du Père, du Fils et du Saint-Esprit. Amen. Allez dans la paix du Christ.'
+  },
+  'la': {
+    titulo: 'Missa Virtualis Completa',
+    subtitulo: 'Celebratio liturgica ordine cum lectione clara voce',
+    label_idioma: 'Lingua:',
+    label_tema_cor: 'Color fundi:',
+    label_cor1: 'Color I:',
+    label_cor2: 'Color II:',
+    btn_ler: '▶ Lege totam Missam',
+    btn_pausar: '⏸ Pausa / Perge',
+    btn_parar_musica: '⏹ Siste musicam et perge Missam',
+    btn_parar_tudo: '■ Siste omnia',
+    rito1: '1. Ritus Initiales',
+    rito2: '2. Liturgia Verbi',
+    rito3: '3. Liturgia Eucharistica',
+    rito4: '4. Ritus Conclusionis',
+    acolhida: 'In nomine Patris, et Filii, et Spiritus Sancti. Gratia et pax Dei sit nobiscum. Praeparemus corda nostra ad audiendum Verbum et celebrandam hanc orationem.',
+    bencao: 'Benedicat nos omnipotens Deus, Pater, et Filius, et Spiritus Sanctus. Amen. In nomine Patris, et Filii, et Spiritus Sancti. Amen. Ite in pace.'
+  }
+};
+
+let configAparencia = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_APARENCIA) || '{}');
+  } catch (_) {
+    return {};
+  }
+})();
+
+function salvarAparencia() {
+  try {
+    localStorage.setItem(CHAVE_APARENCIA, JSON.stringify(configAparencia));
+  } catch (_) {}
+}
+
+function aplicarCoresCSS(bg1, bg2, panel, sub) {
+  const root = document.documentElement;
+  root.style.setProperty('--bg-1', bg1);
+  root.style.setProperty('--bg-2', bg2);
+  root.style.setProperty('--panel', panel || `${bg2}eb`);
+  root.style.setProperty('--subpanel', sub || `${bg1}f2`);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', bg1);
+}
+
+function aplicarTemaPredefinido(nomeTema) {
+  configAparencia.tema = nomeTema;
+  if (TEMAS_CORES[nomeTema]) {
+    const t = TEMAS_CORES[nomeTema];
+    document.getElementById('corFundo1').value = t.bg1;
+    document.getElementById('corFundo2').value = t.bg2;
+    configAparencia.bg1 = t.bg1;
+    configAparencia.bg2 = t.bg2;
+    aplicarCoresCSS(t.bg1, t.bg2, t.panel, t.sub);
+  }
+  salvarAparencia();
+}
+
+function aplicarCorPersonalizada() {
+  const bg1 = document.getElementById('corFundo1').value;
+  const bg2 = document.getElementById('corFundo2').value;
+  document.getElementById('temaCorFundo').value = 'personalizado';
+  configAparencia.tema = 'personalizado';
+  configAparencia.bg1 = bg1;
+  configAparencia.bg2 = bg2;
+  aplicarCoresCSS(bg1, bg2, `${bg2}eb`, `${bg1}f2`);
+  salvarAparencia();
+}
+
+function alterarIdioma(codigo) {
+  const lang = DICIONARIO_I18N[codigo] ? codigo : 'pt-BR';
+  const t = DICIONARIO_I18N[lang];
+  configAparencia.idioma = lang;
+  document.documentElement.lang = lang;
+
+  document.querySelector('header h1').textContent = t.titulo;
+  document.querySelector('header p').textContent = t.subtitulo;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k]) el.textContent = t[k];
+  });
+
+  const botoesControle = document.querySelectorAll('#sec-controle .controls button');
+  if (botoesControle[0]) botoesControle[0].textContent = t.btn_ler;
+  if (botoesControle[1]) botoesControle[1].textContent = t.btn_pausar;
+  if (botoesControle[2]) botoesControle[2].textContent = t.btn_parar_musica;
+  if (botoesControle[3]) botoesControle[3].textContent = t.btn_parar_tudo;
+
+  const titulosRitos = document.querySelectorAll('section.card[data-rito] > h2');
+  if (titulosRitos[0]) titulosRitos[0].textContent = t.rito1;
+  if (titulosRitos[1]) titulosRitos[1].textContent = t.rito2;
+  if (titulosRitos[2]) titulosRitos[2].textContent = t.rito3;
+  if (titulosRitos[3]) titulosRitos[3].textContent = t.rito4;
+
+  document.getElementById('rito-acolhida').textContent = t.acolhida;
+  document.getElementById('rito-bencao').textContent = t.bencao;
+
+  if (typeof vozesDisponiveis !== 'undefined' && vozesDisponiveis.length) {
+    const prefixo = lang.split('-')[0].toLowerCase();
+    const idxVoz = vozesDisponiveis.findIndex(v => (v.lang || '').toLowerCase().startsWith(prefixo));
+    if (idxVoz >= 0) {
+      document.getElementById('seletorVoz').value = String(idxVoz);
+      vozSelecionada = vozesDisponiveis[idxVoz];
+    }
+  }
+
+  salvarAparencia();
+}
+
+let estadoCanticos = carregarEstadoCanticos();
+let arquivosLocaisPasta = new Map();
+let opcoesCanticos = [];
+let cacheConteudoArquivo = new Map();
+let audioPlayerAtual = null;
+
+function carregarEstadoCanticos() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_CONFIG_CANTICOS) || '{}');
+    const eventosMesclados = {};
+    for (const chave of Object.keys(PADRAO_POR_EVENTO)) {
+      const cfgSalvo = salvo.eventos && salvo.eventos[chave] ? salvo.eventos[chave] : {};
+      eventosMesclados[chave] = {
+        ativo: Boolean(cfgSalvo.ativo),
+        arquivo: typeof cfgSalvo.arquivo === 'string' && cfgSalvo.arquivo
+          ? cfgSalvo.arquivo
+          : PADRAO_POR_EVENTO[chave].arquivo
+      };
+    }
+    return {
+      pasta: typeof salvo.pasta === 'string' ? salvo.pasta : './canticos/',
+      eventos: eventosMesclados
+    };
+  } catch (_) {
+    return { pasta: './canticos/', eventos: JSON.parse(JSON.stringify(PADRAO_POR_EVENTO)) };
+  }
+}
+
+function salvarEstadoCanticos() {
+  try {
+    localStorage.setItem(CHAVE_CONFIG_CANTICOS, JSON.stringify(estadoCanticos));
+  } catch (_) {}
+}
+
+function normalizarPasta(p) {
+  const limpo = String(p || '').trim();
+  if (!limpo) return './canticos/';
+  return limpo.endsWith('/') ? limpo : limpo + '/';
+}
+
+function formatarTituloArquivo(nome) {
+  return String(nome || '')
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, m => m.toUpperCase());
+}
+
+function atualizarInfoPasta(msg) {
+  const el = document.getElementById('infoPastaCanticos');
+  if (el) el.textContent = msg;
+}
+
+function construirUrlArquivo(nomeArquivo) {
+  if (!nomeArquivo) return '';
+  if (/^(https?:\/\/|file:\/\/|blob:|data:)/i.test(nomeArquivo)) return nomeArquivo;
+  const base = normalizarPasta(estadoCanticos.pasta);
+  const rel = String(nomeArquivo).replace(/^\/+/, '');
+  return base + rel;
+}
+
+function ehArquivoAudio(nomeArquivo) {
+  return /\.(mp3|ogg|wav|m4a|aac|webm)$/i.test(String(nomeArquivo || ''));
+}
+
+function obterReservaArquivo(nomeArquivo) {
+  const chave = String(nomeArquivo || '').toLowerCase();
+  return LETRAS_RESERVA_PADRAO[chave] || 'Senhor, acolhei o nosso canto de louvor e oração.';
+}
+
+async function lerConteudoArquivoPasta(nomeArquivo) {
+  if (!nomeArquivo) return { texto: '', audioUrl: '', fonte: 'vazio' };
+
+  const chaveCache = `${estadoCanticos.pasta}::${nomeArquivo.toLowerCase()}::${arquivosLocaisPasta.size}`;
+  if (cacheConteudoArquivo.has(chaveCache)) {
+    return cacheConteudoArquivo.get(chaveCache);
+  }
+
+  if (arquivosLocaisPasta.size) {
+    const chaveExata = String(nomeArquivo).toLowerCase();
+    const encontrado = arquivosLocaisPasta.get(chaveExata)
+      || Array.from(arquivosLocaisPasta.values()).find(item => item.nomeBase.toLowerCase() === chaveExata);
+
+    if (encontrado) {
+      let resultado;
+      if (encontrado.isAudio) {
+        resultado = {
+          texto: `MP3 selecionado: ${encontrado.nomeBase}`,
+          audioUrl: encontrado.url,
+          fonte: 'pasta-local-audio'
+        };
+      } else {
+        if (encontrado.texto == null && encontrado.file) {
+          encontrado.texto = await encontrado.file.text();
         }
+        resultado = { texto: String(encontrado.texto || '').trim(), audioUrl: '', fonte: 'pasta-local-texto' };
+      }
+      cacheConteudoArquivo.set(chaveCache, resultado);
+      return resultado;
+    }
+  }
+
+  const url = construirUrlArquivo(nomeArquivo);
+  if (ehArquivoAudio(nomeArquivo)) {
+    const resultado = {
+      texto: `MP3: ${nomeArquivo} (${url})`,
+      audioUrl: url,
+      fonte: 'pasta-url-audio'
+    };
+    cacheConteudoArquivo.set(chaveCache, resultado);
+    return resultado;
+  }
+
+  try {
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (resp.ok) {
+      const bruto = await resp.text();
+      if (nomeArquivo.toLowerCase().endsWith('.json')) {
+        try {
+          const j = JSON.parse(bruto);
+          const t = j.letra || j.texto || j.content || '';
+          const resultado = { texto: String(t).trim(), audioUrl: j.audio ? construirUrlArquivo(j.audio) : '', fonte: 'pasta-json' };
+          cacheConteudoArquivo.set(chaveCache, resultado);
+          return resultado;
+        } catch (_) {}
+      }
+      const resultado = { texto: bruto.trim(), audioUrl: '', fonte: 'pasta-texto' };
+      cacheConteudoArquivo.set(chaveCache, resultado);
+      return resultado;
+    }
+  } catch (_) {}
+
+  const fallback = {
+    texto: obterReservaArquivo(nomeArquivo),
+    audioUrl: '',
+    fonte: 'reserva'
+  };
+  cacheConteudoArquivo.set(chaveCache, fallback);
+  return fallback;
+}
+
+async function atualizarOpcoesDaPasta() {
+  cacheConteudoArquivo.clear();
+  const lista = [];
+  const vistos = new Set();
+
+  if (arquivosLocaisPasta.size) {
+    const itensOrdenados = Array.from(arquivosLocaisPasta.values()).sort((a, b) => {
+      if (a.isAudio === b.isAudio) return a.nomeBase.localeCompare(b.nomeBase, 'pt-BR');
+      return a.isAudio ? -1 : 1;
+    });
+
+    for (const item of itensOrdenados) {
+      if (item.nomeBase.toLowerCase() === 'manifest.json') continue;
+      if (vistos.has(item.nomeBase)) continue;
+      vistos.add(item.nomeBase);
+      lista.push({
+        arquivo: item.nomeBase,
+        titulo: `${item.isAudio ? '♪ ' : '📄 '}${formatarTituloArquivo(item.nomeBase)} (${item.nomeBase})`,
+        texto: item.isAudio ? `MP3: ${item.nomeBase}` : (item.texto || ''),
+        audioUrl: item.isAudio ? item.url : ''
+      });
+    }
+  } else {
+    try {
+      const respManifest = await fetch(construirUrlArquivo('manifest.json'), { cache: 'no-store' });
+      if (respManifest.ok) {
+        const manifest = await respManifest.json();
+        const itens = Array.isArray(manifest) ? manifest : (Array.isArray(manifest.canticos) ? manifest.canticos : []);
+        for (const it of itens) {
+          const arq = typeof it === 'string' ? it : (it.arquivo || it.file || it.nome);
+          if (!arq || vistos.has(arq)) continue;
+          vistos.add(arq);
+          lista.push({
+            arquivo: arq,
+            titulo: (typeof it === 'object' && it.titulo) ? `${it.titulo} (${arq})` : `${formatarTituloArquivo(arq)} (${arq})`,
+            texto: (typeof it === 'object' && it.letra) ? it.letra : '',
+            audioUrl: (typeof it === 'object' && it.audio) ? construirUrlArquivo(it.audio) : ''
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  for (const cfg of Object.values(estadoCanticos.eventos)) {
+    if (cfg && cfg.arquivo && !vistos.has(cfg.arquivo)) {
+      vistos.add(cfg.arquivo);
+      lista.push({
+        arquivo: cfg.arquivo,
+        titulo: `${ehArquivoAudio(cfg.arquivo) ? '♪ ' : ''}${formatarTituloArquivo(cfg.arquivo)} (${cfg.arquivo})`,
+        texto: '',
+        audioUrl: ''
+      });
+    }
+  }
+
+  opcoesCanticos = lista;
+  await renderizarCaixasCanticos();
+}
+
+function atualizarBotoesCanticoNaTela() {
+  const botoes = document.querySelectorAll('button[data-btn-cantico]');
+  botoes.forEach(btn => {
+    const evId = btn.getAttribute('data-btn-cantico');
+    const estaTocandoEste = canalAtivo === 'musica' && eventoHinoAtivoId === evId;
+    btn.textContent = estaTocandoEste ? '⏹ Parar música e continuar missa' : '♪ Tocar hino agora';
+  });
+}
+
+function vincularPlayersAudioNativos() {
+  const players = document.querySelectorAll('audio.cantico-player');
+  players.forEach(player => {
+    if (player.dataset.exclusivoVinculado === '1') return;
+    player.dataset.exclusivoVinculado = '1';
+    player.loop = false;
+
+    player.addEventListener('play', () => {
+      if (canalAtivo === 'leitura' && missaEmAndamento && filaMissa.length > 0 && !contextoRetomadaMissa) {
+        contextoRetomadaMissa = {
+          fila: filaMissa.slice(),
+          indice: Math.min(indiceMissa, filaMissa.length - 1),
+          iniciarDoEventoId: null
+        };
+      }
+      pausarOutrosPlayersNativos(player);
+      pararFalaSemPerderRetomada();
+      audioPlayerAtual = player;
+      canalAtivo = 'musica';
+      eventoHinoAtivoId = player.closest('.cantico-box')?.getAttribute('data-cantico-evento') || null;
+      atualizarControlesHino();
+      document.getElementById('avatar').classList.add('talking');
+      document.getElementById('statusLeitura').textContent = 'Tocando música (leitura em espera até o término)...';
+    });
+
+    const aoEncerrarPlayer = () => {
+      if (audioPlayerAtual === player) {
+        audioPlayerAtual = null;
+      }
+      if (canalAtivo === 'musica') {
+        canalAtivo = 'nenhum';
+        eventoHinoAtivoId = null;
+        atualizarControlesHino();
+        continuarMissaAposMusica('Música concluída. Continuando a leitura da missa...');
+      }
     };
 
-    let currentLang = localStorage.getItem('lenium_lang') || 'pt';
-    if (!translations[currentLang]) currentLang = 'pt';
+    player.addEventListener('ended', aoEncerrarPlayer);
+  });
+}
 
-    const queryInput = document.getElementById('query');
-    const clearBtn = document.getElementById('clear-btn');
-    const langSelect = document.getElementById('lang-select');
+function pausarOutrosPlayersNativos(excecaoPlayer = null) {
+  document.querySelectorAll('audio.cantico-player').forEach(p => {
+    if (p !== excecaoPlayer) {
+      try {
+        p.pause();
+        p.currentTime = 0;
+      } catch (_) {}
+    }
+  });
+}
 
-    function applyTranslations(lang) {
-        const t = translations[lang];
-        document.documentElement.lang = t.htmlLang;
-        document.title = t.title;
-        document.getElementById('app-title').textContent = t.title;
-        queryInput.placeholder = t.placeholder;
-        clearBtn.title = t.clearTitle;
-        document.getElementById('news-title').textContent = t.newsTitle;
-        langSelect.value = lang;
+async function renderizarCaixasCanticos() {
+  const boxes = document.querySelectorAll('.cantico-box[data-cantico-evento]');
+  for (const box of boxes) {
+    const eventoId = box.getAttribute('data-cantico-evento');
+    if (!estadoCanticos.eventos[eventoId]) {
+      estadoCanticos.eventos[eventoId] = { ativo: false, arquivo: opcoesCanticos[0]?.arquivo || '' };
+    }
+    const cfg = estadoCanticos.eventos[eventoId];
+    const arqAtual = cfg.arquivo || (opcoesCanticos[0]?.arquivo || '');
+    const info = await lerConteudoArquivoPasta(arqAtual);
+
+    let conteudoCorpo = '';
+    if (info.audioUrl) {
+      conteudoCorpo = `
+        <div class="cantico-letra">${info.texto}</div>
+        <audio class="cantico-player" controls preload="none" src="${info.audioUrl}"></audio>
+      `;
+    } else {
+      const notaFonte = info.fonte === 'reserva'
+        ? `\n(Opcional — sem arquivo externo carregado; usando letra de apoio para "${arqAtual}")`
+        : '';
+      conteudoCorpo = `<div class="cantico-letra">${info.texto}${notaFonte}</div>`;
     }
 
-    function changeLanguage(lang) {
-        currentLang = lang;
-        localStorage.setItem('lenium_lang', lang);
-        applyTranslations(lang);
-        loadNews();
-    }
+    const estaTocandoEste = canalAtivo === 'musica' && eventoHinoAtivoId === eventoId;
 
-    queryInput.addEventListener('input', () => {
-        clearBtn.style.display = queryInput.value.length > 0 ? 'flex' : 'none';
+    box.classList.toggle('desativado', !cfg.ativo);
+    box.innerHTML = `
+      <div class="cantico-header">
+        <label class="cantico-toggle">
+          <input type="checkbox" ${cfg.ativo ? 'checked' : ''} onchange="alternarCanticoEvento('${eventoId}', this.checked)">
+          <span><strong>Cântico selecionado (música antes da leitura)</strong></span>
+        </label>
+        <div class="controls" style="margin-top:0">
+          <select aria-label="Música ou cântico para ${eventoId}" onchange="trocarArquivoCantico('${eventoId}', this.value)">
+            ${opcoesCanticos.map(op => `<option value="${op.arquivo}" ${op.arquivo === arqAtual ? 'selected' : ''}>${op.titulo}</option>`).join('')}
+          </select>
+          <button type="button" class="secondary small" data-btn-cantico="${eventoId}" onclick="alternarOuAcionarCantico('${eventoId}')">${estaTocandoEste ? '⏹ Parar música e continuar missa' : '♪ Tocar hino agora'}</button>
+        </div>
+      </div>
+      ${conteudoCorpo}
+    `;
+  }
+  vincularPlayersAudioNativos();
+}
+
+function definirPastaCanticos(valor) {
+  estadoCanticos.pasta = normalizarPasta(valor);
+  document.getElementById('caminhoPastaCanticos').value = estadoCanticos.pasta;
+  salvarEstadoCanticos();
+  atualizarInfoPasta(`Pasta configurada: ${estadoCanticos.pasta} (opcional)`);
+}
+
+async function aplicarPastaCanticos() {
+  const inputPasta = document.getElementById('caminhoPastaCanticos');
+  definirPastaCanticos(inputPasta.value);
+  await atualizarOpcoesDaPasta();
+}
+
+async function carregarPastaLocalArquivos(fileList) {
+  if (!fileList || !fileList.length) return;
+  arquivosLocaisPasta.clear();
+
+  let nomePastaRaiz = '';
+  for (const file of Array.from(fileList)) {
+    const relPath = file.webkitRelativePath || file.name;
+    const partes = relPath.split('/');
+    if (!nomePastaRaiz && partes.length > 1) nomePastaRaiz = partes[0];
+    const nomeBase = partes[partes.length - 1];
+    const isAudio = ehArquivoAudio(nomeBase) || (file.type || '').startsWith('audio/');
+    const texto = isAudio ? `MP3: ${nomeBase}` : await file.text();
+
+    arquivosLocaisPasta.set(relPath.toLowerCase(), {
+      file,
+      nomeBase,
+      isAudio,
+      texto,
+      url: isAudio ? URL.createObjectURL(file) : ''
     });
+  }
 
-    queryInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            search('google');
+  if (nomePastaRaiz) {
+    estadoCanticos.pasta = `./${nomePastaRaiz}/`;
+    document.getElementById('caminhoPastaCanticos').value = estadoCanticos.pasta;
+    salvarEstadoCanticos();
+  }
+
+  const mp3Encontrados = Array.from(arquivosLocaisPasta.values()).filter(item => item.isAudio);
+  if (mp3Encontrados.length) {
+    let idxMp3 = 0;
+    for (const key of Object.keys(estadoCanticos.eventos)) {
+      const atual = estadoCanticos.eventos[key]?.arquivo || '';
+      const existeExato = arquivosLocaisPasta.has(atual.toLowerCase())
+        || Array.from(arquivosLocaisPasta.values()).some(item => item.nomeBase.toLowerCase() === atual.toLowerCase());
+      if (!existeExato) {
+        estadoCanticos.eventos[key].arquivo = mp3Encontrados[idxMp3 % mp3Encontrados.length].nomeBase;
+        idxMp3 += 1;
+      }
+    }
+    salvarEstadoCanticos();
+  }
+
+  atualizarInfoPasta(`Pasta local carregada (${arquivosLocaisPasta.size} arquivo(s), sendo ${mp3Encontrados.length} de áudio em "${nomePastaRaiz || 'seleção'}").`);
+  await atualizarOpcoesDaPasta();
+}
+
+function alternarCanticoEvento(eventoId, ativo) {
+  estadoCanticos.eventos[eventoId].ativo = Boolean(ativo);
+  salvarEstadoCanticos();
+  renderizarCaixasCanticos();
+}
+
+function trocarArquivoCantico(eventoId, arquivo) {
+  estadoCanticos.eventos[eventoId].arquivo = arquivo;
+  salvarEstadoCanticos();
+  renderizarCaixasCanticos();
+}
+
+const ORDEM_RITOS = [
+  { id: 'rito-acolhida', titulo: 'Ritos Iniciais — Acolhida' },
+  { id: 'rito-penitencial', titulo: 'Ritos Iniciais — Ato Penitencial' },
+  { id: 'rito-gloria', titulo: 'Ritos Iniciais — Glória' },
+  { id: 'rito-coleta', titulo: 'Ritos Iniciais — Oração do Dia' },
+  { id: 'rito-leitura1', titulo: 'Liturgia da Palavra — Primeira Leitura' },
+  { id: 'rito-salmo', titulo: 'Liturgia da Palavra — Salmo Responsorial' },
+  { id: 'rito-leitura2', titulo: 'Liturgia da Palavra — Segunda Leitura' },
+  { id: 'rito-aclamacao', titulo: 'Liturgia da Palavra — Aclamação ao Evangelho' },
+  { id: 'rito-evangelho', titulo: 'Liturgia da Palavra — Evangelho' },
+  { id: 'rito-homilia', titulo: 'Liturgia da Palavra — Homilia / Reflexão' },
+  { id: 'rito-oferendas', titulo: 'Liturgia Eucarística — Oferendas' },
+  { id: 'rito-eucaristica', titulo: 'Liturgia Eucarística — Oração Eucarística' },
+  { id: 'rito-comunhao', titulo: 'Liturgia Eucarística — Comunhão' },
+  { id: 'rito-pos-comunhao', titulo: 'Ritos Finais — Pós-Comunhão' },
+  { id: 'rito-bencao', titulo: 'Ritos Finais — Bênção e Despedida' }
+];
+
+let vozesDisponiveis = [];
+let vozSelecionada = null;
+
+let canalAtivo = 'nenhum';
+let filaMissa = [];
+let indiceMissa = 0;
+let missaEmAndamento = false;
+let pausadoManual = false;
+
+let eventoHinoAtivoId = null;
+let contextoRetomadaMissa = null;
+let tokenExecucaoAtual = 0;
+
+function temFala() {
+  return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+}
+
+function atualizarControlesHino() {
+  const estaTocandoMusica = canalAtivo === 'musica';
+  const btn = document.getElementById('btnPararMusicaContinuar');
+  if (btn) btn.disabled = !estaTocandoMusica;
+  atualizarBotoesCanticoNaTela();
+}
+
+function carregarVozes() {
+  if (!temFala()) return;
+  const sel = document.getElementById('seletorVoz');
+  const lista = speechSynthesis.getVoices();
+  if (!lista || !lista.length) return;
+
+  const langAtual = (configAparencia.idioma || 'pt-BR').split('-')[0].toLowerCase();
+  const langVozes = lista.filter(v => (v.lang || '').toLowerCase().startsWith(langAtual));
+  const base = langVozes.length ? [...langVozes, ...lista.filter(v => !langVozes.includes(v))] : [...lista];
+  const padraoMasculino = / (male|mascul|antonio|ant[oô]nio|daniel|david|ricardo|lucas|jo[aã]o|felipe|bruno|paulo|carlos|miguel|jorge|pedro|tiago|thiago|marcos|guilherme|henrique|rafael|andrew|alex|guy|james|fred) /i;
+  const masculinasProvaveis = base.filter(v => padraoMasculino.test(v.name || ''));
+  const ordenadas = [...masculinasProvaveis, ...base.filter(v => !masculinasProvaveis.includes(v))];
+
+  const vozAnterior = vozSelecionada && vozSelecionada.voiceURI;
+  const anterior = vozAnterior ? ordenadas.findIndex(v => v.voiceURI === vozAnterior) : -1;
+  sel.innerHTML = '';
+  ordenadas.forEach((v, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = `${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+  vozesDisponiveis = ordenadas;
+
+  if (anterior >= 0) {
+    sel.value = String(anterior);
+    vozSelecionada = vozesDisponiveis[anterior];
+  } else {
+    sel.value = '0';
+    vozSelecionada = vozesDisponiveis[0] || null;
+  }
+}
+
+function aoTrocarVoz() {
+  const idx = Number(document.getElementById('seletorVoz').value);
+  vozSelecionada = vozesDisponiveis[idx] || null;
+}
+
+function obterRitmo() {
+  return Number(document.getElementById('ritmoVoz').value) || 0.95;
+}
+
+function atualizarRitmo() {
+  document.getElementById('valorRitmo').textContent = `${obterRitmo().toFixed(2)}x`;
+  if (audioPlayerAtual && canalAtivo === 'musica') {
+    audioPlayerAtual.playbackRate = obterRitmo();
+  }
+}
+
+function quebrarEmTrechos(texto, limite = 260) {
+  const limpo = (texto || '').replace(/\s+/g, ' ').trim();
+  if (!limpo) return [];
+  const sentencas = limpo.match(/[^.!?]+[.!?]*\s*/g) || [limpo];
+  const blocos = [];
+  let atual = '';
+
+  for (const s of sentencas) {
+    if ((atual + s).length > limite && atual.trim()) {
+      blocos.push(atual.trim());
+      atual = s;
+    } else {
+      atual += s;
+    }
+  }
+  if (atual.trim()) blocos.push(atual.trim());
+  return blocos;
+}
+
+async function montarFilaMissa(aPartirDeEventoId = null) {
+  const fila = [];
+  let iniciar = !aPartirDeEventoId;
+
+  for (const item of ORDEM_RITOS) {
+    if (!iniciar && item.id === aPartirDeEventoId) {
+      iniciar = true;
+    }
+    if (!iniciar) continue;
+
+    const cfg = estadoCanticos.eventos[item.id];
+    const canticoSelecionado = Boolean(cfg && cfg.ativo && cfg.arquivo);
+
+    if (canticoSelecionado) {
+      const info = await lerConteudoArquivoPasta(cfg.arquivo);
+      if (info.audioUrl) {
+        fila.push({
+          tipo: 'hino',
+          titulo: `Música (${cfg.arquivo}) antes de ${item.titulo}`,
+          audioUrl: info.audioUrl,
+          texto: '',
+          textoFallback: obterReservaArquivo(cfg.arquivo),
+          alvoId: item.id
+        });
+      } else if (info.texto) {
+        for (const tc of quebrarEmTrechos(info.texto)) {
+          fila.push({
+            tipo: 'hino',
+            titulo: `Cântico (${cfg.arquivo}) antes de ${item.titulo}`,
+            texto: tc,
+            alvoId: item.id
+          });
         }
-    });
-
-    function clearSearch() {
-        queryInput.value = '';
-        clearBtn.style.display = 'none';
-        queryInput.focus();
+      }
     }
 
-    function search(engine) {
-        let q = queryInput.value.trim();
-        let urls = {
-            'google': "https://www.google.com/search?q=",
-            'duckduckgo': "https://duckduckgo.com/?q=",
-            'bing': "https://www.bing.com/search?q="
+    const el = document.getElementById(item.id);
+    if (!el) continue;
+    for (const p of quebrarEmTrechos(el.innerText)) {
+      fila.push({ tipo: 'missa', titulo: item.titulo, texto: p, alvoId: item.id });
+    }
+  }
+  return fila;
+}
+
+function pararFalaSemPerderRetomada() {
+  if (temFala()) {
+    try { speechSynthesis.cancel(); } catch (_) {}
+  }
+}
+
+function pararMusicaSemPerderRetomada() {
+  pausarOutrosPlayersNativos(null);
+  if (audioPlayerAtual) {
+    try {
+      audioPlayerAtual.loop = false;
+      audioPlayerAtual.onended = null;
+      audioPlayerAtual.onerror = null;
+      audioPlayerAtual.pause();
+      audioPlayerAtual.currentTime = 0;
+    } catch (_) {}
+    audioPlayerAtual = null;
+  }
+  if (canalAtivo === 'musica') {
+    canalAtivo = 'nenhum';
+  }
+  eventoHinoAtivoId = null;
+  atualizarControlesHino();
+}
+
+async function continuarMissaAposMusica(mensagemStatus = 'Continuando a leitura da missa...') {
+  if (canalAtivo === 'musica') {
+    pararMusicaSemPerderRetomada();
+  }
+
+  if (contextoRetomadaMissa) {
+    const retorno = contextoRetomadaMissa;
+    contextoRetomadaMissa = null;
+
+    if (retorno.iniciarDoEventoId) {
+      pausadoManual = false;
+      missaEmAndamento = true;
+      filaMissa = await montarFilaMissa(retorno.iniciarDoEventoId);
+      indiceMissa = 0;
+      document.getElementById('statusLeitura').textContent = mensagemStatus;
+      falarProximoBloco();
+      return;
+    }
+
+    if (Array.isArray(retorno.fila) && retorno.fila.length > 0) {
+      filaMissa = retorno.fila;
+      indiceMissa = Math.min(retorno.indice || 0, filaMissa.length);
+      pausadoManual = false;
+      missaEmAndamento = true;
+      document.getElementById('statusLeitura').textContent = mensagemStatus;
+      falarProximoBloco();
+      return;
+    }
+  }
+
+  if (missaEmAndamento && filaMissa.length > 0) {
+    while (indiceMissa < filaMissa.length && filaMissa[indiceMissa].tipo === 'hino') {
+      indiceMissa += 1;
+    }
+    if (indiceMissa < filaMissa.length) {
+      pausadoManual = false;
+      document.getElementById('statusLeitura').textContent = mensagemStatus;
+      falarProximoBloco();
+      return;
+    }
+  }
+
+  missaEmAndamento = false;
+  canalAtivo = 'nenhum';
+  eventoHinoAtivoId = null;
+  atualizarControlesHino();
+  document.getElementById('avatar').classList.remove('talking');
+  document.getElementById('statusLeitura').textContent = 'Música encerrada.';
+}
+
+function reproduzirPassoHino(passo, token, aoConcluirUmaVez) {
+  pararFalaSemPerderRetomada();
+  pausarOutrosPlayersNativos(null);
+
+  canalAtivo = 'musica';
+  eventoHinoAtivoId = passo.alvoId || null;
+  atualizarControlesHino();
+
+  let concluido = false;
+  const finalizarSemRepetir = () => {
+    if (concluido || token !== tokenExecucaoAtual) return;
+    concluido = true;
+    if (audioPlayerAtual) {
+      try {
+        audioPlayerAtual.loop = false;
+        audioPlayerAtual.onended = null;
+        audioPlayerAtual.onerror = null;
+        audioPlayerAtual.pause();
+        audioPlayerAtual.currentTime = 0;
+      } catch (_) {}
+      audioPlayerAtual = null;
+    }
+    if (canalAtivo === 'musica') {
+      canalAtivo = 'nenhum';
+    }
+    eventoHinoAtivoId = null;
+    atualizarControlesHino();
+    if (typeof aoConcluirUmaVez === 'function') {
+      aoConcluirUmaVez();
+    }
+  };
+
+  if (passo.audioUrl) {
+    const audio = new Audio(passo.audioUrl);
+    audio.loop = false;
+    audioPlayerAtual = audio;
+    audio.playbackRate = obterRitmo();
+
+    audio.onplay = () => {
+      if (token !== tokenExecucaoAtual) return;
+      canalAtivo = 'musica';
+      atualizarControlesHino();
+      document.getElementById('avatar').classList.add('talking');
+      document.getElementById('statusLeitura').textContent = `Tocando música (leitura em espera): ${passo.titulo}`;
+    };
+    audio.onended = finalizarSemRepetir;
+    audio.onerror = () => {
+      audioPlayerAtual = null;
+      if (concluido || token !== tokenExecucaoAtual) return;
+      if (passo.textoFallback && temFala()) {
+        const utterFb = new SpeechSynthesisUtterance(passo.textoFallback);
+        utterFb.lang = (vozSelecionada && vozSelecionada.lang) || configAparencia.idioma || 'pt-BR';
+        if (vozSelecionada) utterFb.voice = vozSelecionada;
+        utterFb.rate = obterRitmo();
+        utterFb.pitch = 0.9;
+        utterFb.onstart = () => {
+          if (concluido || token !== tokenExecucaoAtual) return;
+          document.getElementById('avatar').classList.add('talking');
+          document.getElementById('statusLeitura').textContent = `Letra de apoio (leitura em espera): ${passo.titulo}`;
         };
-        if (q) {
-            window.location.href = urls[engine] + encodeURIComponent(q);
-        } else {
-            queryInput.focus();
+        utterFb.onend = finalizarSemRepetir;
+        utterFb.onerror = finalizarSemRepetir;
+        speechSynthesis.speak(utterFb);
+      } else {
+        finalizarSemRepetir();
+      }
+    };
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (!concluido && token === tokenExecucaoAtual && typeof audio.onerror === 'function') {
+          audio.onerror();
         }
+      });
+    }
+    return;
+  }
+
+  if (!temFala()) {
+    finalizarSemRepetir();
+    return;
+  }
+
+  const utter = new SpeechSynthesisUtterance(passo.texto);
+  utter.lang = (vozSelecionada && vozSelecionada.lang) || configAparencia.idioma || 'pt-BR';
+  if (vozSelecionada) utter.voice = vozSelecionada;
+  utter.rate = obterRitmo();
+  utter.pitch = 0.92;
+
+  utter.onstart = () => {
+    if (concluido || token !== tokenExecucaoAtual) return;
+    document.getElementById('avatar').classList.add('talking');
+    document.getElementById('statusLeitura').textContent = `Cântico em execução (leitura em espera): ${passo.titulo}`;
+  };
+  utter.onend = finalizarSemRepetir;
+  utter.onerror = finalizarSemRepetir;
+  speechSynthesis.speak(utter);
+}
+
+async function alternarOuAcionarCantico(eventoId) {
+  if (canalAtivo === 'musica' && eventoHinoAtivoId === eventoId) {
+    await pararMusicaEContinuarMissa();
+    return;
+  }
+
+  tokenExecucaoAtual += 1;
+  const token = tokenExecucaoAtual;
+
+  if (missaEmAndamento && filaMissa.length > 0 && !contextoRetomadaMissa) {
+    contextoRetomadaMissa = {
+      fila: filaMissa.slice(),
+      indice: Math.min(indiceMissa, filaMissa.length - 1),
+      iniciarDoEventoId: null
+    };
+  } else if (!contextoRetomadaMissa) {
+    contextoRetomadaMissa = {
+      fila: [],
+      indice: 0,
+      iniciarDoEventoId: eventoId
+    };
+  }
+
+  pararFalaSemPerderRetomada();
+  pararMusicaSemPerderRetomada();
+
+  const cfg = estadoCanticos.eventos[eventoId];
+  const arq = cfg?.arquivo || '01-acolhida.mp3';
+  const info = await lerConteudoArquivoPasta(arq);
+  if (token !== tokenExecucaoAtual) return;
+
+  pausadoManual = false;
+  missaEmAndamento = true;
+
+  filaMissa = info.audioUrl
+    ? [{
+        tipo: 'hino',
+        titulo: `Música (${arq})`,
+        audioUrl: info.audioUrl,
+        texto: '',
+        textoFallback: obterReservaArquivo(arq),
+        alvoId: eventoId
+      }]
+    : quebrarEmTrechos(info.texto || obterReservaArquivo(arq)).map(tc => ({
+        tipo: 'hino',
+        titulo: `Cântico (${arq})`,
+        texto: tc,
+        alvoId: eventoId
+      }));
+
+  indiceMissa = 0;
+  falarProximoBloco(token);
+}
+
+async function pararMusicaEContinuarMissa() {
+  tokenExecucaoAtual += 1;
+  pararFalaSemPerderRetomada();
+  pararMusicaSemPerderRetomada();
+  await continuarMissaAposMusica('Música interrompida. Continuando a leitura da missa...');
+}
+
+function falarProximoBloco(token = tokenExecucaoAtual) {
+  if (token !== tokenExecucaoAtual) return;
+  if (!missaEmAndamento || pausadoManual) return;
+
+  if (indiceMissa >= filaMissa.length) {
+    if (contextoRetomadaMissa) {
+      continuarMissaAposMusica('Música concluída. Continuando a leitura da missa...');
+      return;
     }
 
-    function openGemini() {
-        let q = queryInput.value.trim();
-        const t = translations[currentLang];
-        
-        if (q) {
-            navigator.clipboard.writeText(q).then(() => {
-                alert(t.geminiAlert);
-                window.location.href = "https://gemini.google.com/app";
-            }).catch(() => {
-                window.location.href = "https://gemini.google.com/app";
-            });
-        } else {
-            window.location.href = "https://gemini.google.com/app";
-        }
+    missaEmAndamento = false;
+    canalAtivo = 'nenhum';
+    eventoHinoAtivoId = null;
+    atualizarControlesHino();
+    document.getElementById('avatar').classList.remove('talking');
+    document.getElementById('statusLeitura').textContent = 'Leitura completa da celebração concluída.';
+    return;
+  }
+
+  const passo = filaMissa[indiceMissa];
+
+  if (passo.tipo === 'hino') {
+    reproduzirPassoHino(passo, token, () => {
+      if (token !== tokenExecucaoAtual || !missaEmAndamento || pausadoManual) return;
+      indiceMissa += 1;
+      falarProximoBloco(token);
+    });
+    return;
+  }
+
+  pararMusicaSemPerderRetomada();
+  canalAtivo = 'leitura';
+  atualizarControlesHino();
+
+  if (!temFala()) {
+    canalAtivo = 'nenhum';
+    indiceMissa += 1;
+    falarProximoBloco(token);
+    return;
+  }
+
+  const utter = new SpeechSynthesisUtterance(passo.texto);
+  utter.lang = (vozSelecionada && vozSelecionada.lang) || configAparencia.idioma || 'pt-BR';
+  if (vozSelecionada) utter.voice = vozSelecionada;
+  utter.rate = obterRitmo();
+  utter.pitch = 0.9;
+
+  utter.onstart = () => {
+    if (token !== tokenExecucaoAtual || canalAtivo === 'musica') return;
+    canalAtivo = 'leitura';
+    document.getElementById('avatar').classList.add('talking');
+    document.getElementById('statusLeitura').textContent = `Lendo missa (${indiceMissa + 1}/${filaMissa.length}): ${passo.titulo}`;
+  };
+
+  utter.onend = () => {
+    if (token !== tokenExecucaoAtual) return;
+    if (canalAtivo === 'leitura') canalAtivo = 'nenhum';
+    indiceMissa += 1;
+    falarProximoBloco(token);
+  };
+
+  utter.onerror = () => {
+    if (token !== tokenExecucaoAtual) return;
+    if (canalAtivo === 'leitura') canalAtivo = 'nenhum';
+    indiceMissa += 1;
+    falarProximoBloco(token);
+  };
+
+  speechSynthesis.speak(utter);
+}
+
+async function lerMissaCompleta() {
+  pararFala();
+  tokenExecucaoAtual += 1;
+  const token = tokenExecucaoAtual;
+  contextoRetomadaMissa = null;
+  pausadoManual = false;
+  filaMissa = await montarFilaMissa(null);
+  if (token !== tokenExecucaoAtual) return;
+  indiceMissa = 0;
+  missaEmAndamento = filaMissa.length > 0;
+  if (!missaEmAndamento) {
+    document.getElementById('statusLeitura').textContent = 'Não há textos para leitura.';
+    return;
+  }
+  falarProximoBloco(token);
+}
+
+function pausarRetomar() {
+  if (!missaEmAndamento && canalAtivo === 'nenhum') return;
+  if (!pausadoManual) {
+    pausadoManual = true;
+    if (audioPlayerAtual && !audioPlayerAtual.paused) audioPlayerAtual.pause();
+    if (temFala() && canalAtivo === 'leitura') {
+      try { speechSynthesis.pause(); } catch (_) {}
+    }
+    document.getElementById('avatar').classList.remove('talking');
+    document.getElementById('statusLeitura').textContent = canalAtivo === 'musica' ? 'Música pausada.' : 'Leitura pausada.';
+  } else {
+    pausadoManual = false;
+    document.getElementById('avatar').classList.add('talking');
+    if (audioPlayerAtual && audioPlayerAtual.paused) {
+      audioPlayerAtual.play().catch(() => {});
+    } else {
+      if (temFala() && canalAtivo === 'leitura') {
+        try { speechSynthesis.resume(); } catch (_) {}
+      }
+      falarProximoBloco(tokenExecucaoAtual);
+    }
+  }
+}
+
+function pararFala() {
+  tokenExecucaoAtual += 1;
+  missaEmAndamento = false;
+  pausadoManual = false;
+  contextoRetomadaMissa = null;
+  pararFalaSemPerderRetomada();
+  pararMusicaSemPerderRetomada();
+  canalAtivo = 'nenhum';
+  atualizarControlesHino();
+  document.getElementById('avatar').classList.remove('talking');
+  document.getElementById('statusLeitura').textContent = 'Execução interrompida.';
+}
+
+document.getElementById('caminhoPastaCanticos').value = estadoCanticos.pasta;
+atualizarInfoPasta(`Pasta configurada: ${estadoCanticos.pasta} (opcional). Informe a pasta ou clique em "Escolher pasta local".`);
+atualizarOpcoesDaPasta();
+
+if (temFala()) {
+  carregarVozes();
+  speechSynthesis.onvoiceschanged = carregarVozes;
+}
+atualizarRitmo();
+atualizarControlesHino();
+
+(function iniciarAparenciaEIdioma() {
+  const temaSalvo = configAparencia.tema || 'verde';
+  document.getElementById('temaCorFundo').value = temaSalvo;
+  if (temaSalvo === 'personalizado' && configAparencia.bg1 && configAparencia.bg2) {
+    document.getElementById('corFundo1').value = configAparencia.bg1;
+    document.getElementById('corFundo2').value = configAparencia.bg2;
+    aplicarCorPersonalizada();
+  } else {
+    aplicarTemaPredefinido(temaSalvo);
+  }
+
+  const idiomaSalvo = configAparencia.idioma || 'pt-BR';
+  document.getElementById('seletorIdioma').value = idiomaSalvo;
+  alterarIdioma(idiomaSalvo);
+})();
+</script>
+<script>
+const CHAVE_ENDPOINT_REFLEXAO_IA = 'missa_virtual_endpoint_reflexao_ia_v1';
+const CHAVE_CACHE_REFLEXAO_IA = 'missa_virtual_cache_reflexao_ia_v1';
+
+function obterEndpointReflexaoIA() {
+  try {
+    return (localStorage.getItem(CHAVE_ENDPOINT_REFLEXAO_IA) || '').trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+function salvarEndpointReflexaoIA(valor) {
+  const limpo = String(valor || '').trim();
+  try {
+    localStorage.setItem(CHAVE_ENDPOINT_REFLEXAO_IA, limpo);
+  } catch (_) {}
+  const el = document.getElementById('statusReflexaoIA');
+  if (el) {
+    el.textContent = limpo
+      ? `Endpoint configurado: ${limpo}`
+      : 'Nenhum endpoint externo configurado. Usando reflexão contextual local de apoio.';
+  }
+}
+
+function lerCacheReflexaoIA() {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_CACHE_REFLEXAO_IA) || '{}');
+  } catch (_) {
+    return {};
+  }
+}
+
+function salvarCacheReflexaoIA(chave, reflexao) {
+  try {
+    const mapa = lerCacheReflexaoIA();
+    mapa[chave] = { salvoEm: Date.now(), reflexao };
+    localStorage.setItem(CHAVE_CACHE_REFLEXAO_IA, JSON.stringify(mapa));
+  } catch (_) {}
+}
+
+function cortarNoFimDaFrase(texto, limite = 750) {
+  const limpo = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (limpo.length <= limite) return limpo;
+  const trecho = limpo.slice(0, limite);
+  const ultimoPonto = Math.max(trecho.lastIndexOf('.'), trecho.lastIndexOf('!'), trecho.lastIndexOf('?'));
+  return ultimoPonto > 120 ? trecho.slice(0, ultimoPonto + 1) : trecho.trim() + '...';
+}
+
+function montarComentarioEvangelhoFallback() {
+  const referencia = document.getElementById('ref-evangelho').textContent.trim();
+  const evangelho = document.getElementById('rito-evangelho').innerText.trim();
+  const textoValido = evangelho && !/selecione|não foi possível|sem conexão/i.test(evangelho);
+  const aberturaEvangelho = textoValido
+    ? cortarNoFimDaFrase(evangelho, 720)
+    : 'A Palavra de Jesus nos convida a confiar em Deus, amar o próximo e transformar a fé em atitudes concretas.';
+
+  const blocos = [
+    `Irmãos e irmãs, meditemos hoje o Evangelho segundo ${referencia || 'a liturgia do dia'}. Escutemos novamente o núcleo desta passagem: "${aberturaEvangelho}"`,
+    `Esta página do Evangelho não foi escrita apenas para informar, mas para nos interpelar hoje. Observemos os gestos, as palavras e as reações presentes nesta cena bíblica e perguntemos com sinceridade: onde nos reconhecemos neste texto?`,
+    `A fé cristã ganha autenticidade quando sai do campo das intenções e orienta nossas decisões concretas: na paciência dentro de casa, na justiça no trabalho, na escuta de quem sofre e na disposição de perdoar e recomeçar.`,
+    `Senhor Jesus, ilumina nossa mente e nosso coração com a força do teu Evangelho (${referencia || 'desta celebração'}), para que a Palavra escutada hoje se transforme em caridade, humildade e esperança em nossa vida. Amém.`
+  ];
+  return blocos.join('\n\n');
+}
+
+async function obterReflexaoEvangelho(forcarNova = false) {
+  const dataIso = (document.getElementById('dataEscolhida')?.value || '').trim();
+  const referencia = document.getElementById('ref-evangelho').textContent.trim();
+  const evangelho = document.getElementById('rito-evangelho').innerText.trim();
+  const liturgiaTitulo = (document.getElementById('infoLiturgia')?.textContent || '').trim();
+  const statusEl = document.getElementById('statusReflexaoIA');
+  const boxEl = document.getElementById('comentario-longo');
+  const idiomaAtivo = (typeof configAparencia !== 'undefined' && configAparencia.idioma) || 'pt-BR';
+
+  const textoValido = evangelho && !/selecione|não foi possível|sem conexão/i.test(evangelho);
+  if (!textoValido) {
+    const fallback = montarComentarioEvangelhoFallback();
+    boxEl.textContent = fallback;
+    if (statusEl) statusEl.textContent = 'Aguardando carregamento do Evangelho do dia.';
+    return fallback;
+  }
+
+  const endpoint = obterEndpointReflexaoIA();
+  const chaveCache = `${dataIso}::${referencia}::${idiomaAtivo}`;
+
+  if (!forcarNova && chaveCache) {
+    const cache = lerCacheReflexaoIA()[chaveCache];
+    if (cache && cache.reflexao) {
+      boxEl.textContent = cache.reflexao;
+      if (statusEl) statusEl.textContent = 'Reflexão contextual carregada do cache desta data.';
+      return cache.reflexao;
+    }
+  }
+
+  if (!endpoint) {
+    const fallback = montarComentarioEvangelhoFallback();
+    boxEl.textContent = fallback;
+    if (statusEl) statusEl.textContent = 'Sem endpoint de IA configurado; exibindo reflexão contextual de apoio.';
+    return fallback;
+  }
+
+  if (statusEl) statusEl.textContent = 'Gerando reflexão contextualizada com a IA...';
+  boxEl.textContent = 'Preparando reflexão do Evangelho do dia...';
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        data: dataIso,
+        liturgia: liturgiaTitulo,
+        referencia,
+        evangelho,
+        idioma: idiomaAtivo,
+        duracaoAlvoMinutos: 5
+      })
+    });
+
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
     }
 
-    async function loadNews() {
-        const t = translations[currentLang];
-        const newsList = document.getElementById('news-list');
-        newsList.innerHTML = `<li>${t.loadingNews}</li>`;
-
-        const feedUrl = encodeURIComponent(`https://news.google.com/rss?${t.rssParams}`);
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${feedUrl}`;
-
-        try {
-            const response = await fetch(apiUrl);
-            const data = await response.json();
-            newsList.innerHTML = '';
-
-            if (data.status === 'ok' && data.items && data.items.length > 0) {
-                data.items.forEach(item => {
-                    const li = document.createElement('li');
-                    li.className = 'news-item';
-                    li.innerHTML = `<a href="${item.link}" target="_blank">${item.title}</a>`;
-                    newsList.appendChild(li);
-                });
-            } else {
-                newsList.innerHTML = `<li>${t.noNews}</li>`;
-            }
-        } catch (error) {
-            newsList.innerHTML = `<li>${t.errorNews}</li>`;
-        }
+    const dados = await resp.json();
+    const textoGerado = String(dados.reflexao || dados.comentario || dados.texto || dados.content || '').trim();
+    if (!textoGerado) {
+      throw new Error('Resposta vazia do endpoint de IA');
     }
 
-    applyTranslations(currentLang);
-    loadNews();
-
-    // --- ANIMAÇÃO DE PÁSSAROS, AVIÕES E MACACO ---
-    const canvas = document.getElementById('sky-canvas');
-    const ctx = canvas.getContext('2d');
-
-    function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+    salvarCacheReflexaoIA(chaveCache, textoGerado);
+    boxEl.textContent = textoGerado;
+    if (statusEl) statusEl.textContent = 'Reflexão gerada pela IA para o Evangelho desta data.';
+    return textoGerado;
+  } catch (erro) {
+    const fallback = montarComentarioEvangelhoFallback();
+    boxEl.textContent = fallback;
+    if (statusEl) {
+      statusEl.textContent = `Não foi possível obter resposta do endpoint de IA (${erro.message}). Usando reflexão de apoio.`;
     }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+    return fallback;
+  }
+}
 
-    class Bird {
-        constructor() {
-            this.reset(true);
-        }
+window.regenerarReflexaoIA = async function (forcarNova = true) {
+  await obterReflexaoEvangelho(forcarNova);
+};
 
-        reset(initial = false) {
-            this.direction = Math.random() > 0.3 ? 1 : -1;
-            this.x = initial ? Math.random() * canvas.width : (this.direction === 1 ? -30 : canvas.width + 30);
-            this.y = Math.random() * (canvas.height * 0.65) + 20;
-            this.speed = (Math.random() * 1.2 + 0.8) * this.direction;
-            this.size = Math.random() * 4 + 4;
-            this.wingAngle = Math.random() * Math.PI * 2;
-            this.wingSpeed = Math.random() * 0.12 + 0.10;
-            this.verticalOffset = Math.random() * 100;
-        }
+async function ouvirComentarioLongo() {
+  if (!temFala()) {
+    document.getElementById('statusLeitura').textContent = 'Síntese de voz não disponível neste navegador.';
+    return;
+  }
+  const texto = await obterReflexaoEvangelho(false);
+  document.getElementById('comentario-longo').textContent = texto;
+  pararFala();
+  tokenExecucaoAtual += 1;
+  pausadoManual = false;
+  filaMissa = quebrarEmTrechos(texto, 220).map(bloco => ({
+    tipo: 'missa',
+    titulo: 'Comentário do Evangelho — reflexão',
+    texto: bloco,
+    alvoId: 'comentario-longo'
+  }));
+  indiceMissa = 0;
+  missaEmAndamento = filaMissa.length > 0;
+  falarProximoBloco(tokenExecucaoAtual);
+}
 
-        update() {
-            this.x += this.speed;
-            this.wingAngle += this.wingSpeed;
-            this.y += Math.sin(this.x * 0.015 + this.verticalOffset) * 0.25;
+(function () {
+  const CHAVE_CACHE = 'missa_virtual_liturgia_v1';
+  const inputData = document.getElementById('dataEscolhida');
+  const elDataLit = document.getElementById('dataLiturgica');
+  const elInfo = document.getElementById('infoLiturgia');
 
-            if ((this.direction === 1 && this.x > canvas.width + 40) || 
-                (this.direction === -1 && this.x < -40)) {
-                this.reset(false);
-            }
-        }
+  function hojeISO() {
+    const agora = new Date();
+    const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
 
-        draw() {
-            const flap = Math.sin(this.wingAngle) * (this.size * 0.7);
-            ctx.save();
-            ctx.translate(this.x, this.y);
-            
-            ctx.strokeStyle = 'rgba(30, 35, 45, 0.75)';
-            ctx.lineWidth = 1.6;
-            ctx.lineCap = 'round';
-            
-            ctx.beginPath();
-            ctx.moveTo(-this.size, -flap);
-            ctx.quadraticCurveTo(-this.size * 0.4, -this.size * 0.4, 0, 0);
-            ctx.quadraticCurveTo(this.size * 0.4, -this.size * 0.4, this.size, -flap);
-            ctx.stroke();
-            
-            ctx.restore();
-        }
+  function formatarDataBR(iso) {
+    if (!iso) return '';
+    const d = new Date(iso + 'T12:00:00');
+    if (Number.isNaN(d.getTime())) return iso;
+    const locale = (typeof configAparencia !== 'undefined' && configAparencia.idioma && configAparencia.idioma !== 'la')
+      ? configAparencia.idioma
+      : 'pt-BR';
+    return d.toLocaleDateString(locale, {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  function lerCache() {
+    try {
+      return JSON.parse(localStorage.getItem(CHAVE_CACHE) || '{}');
+    } catch (_) {
+      return {};
     }
+  }
 
-    class Plane {
-        constructor() {
-            this.reset(true);
-        }
+  function salvarCache(dataIso, dados) {
+    try {
+      const mapa = lerCache();
+      mapa[dataIso] = { salvoEm: Date.now(), dados };
+      localStorage.setItem(CHAVE_CACHE, JSON.stringify(mapa));
+    } catch (_) {}
+  }
 
-        reset(initial = false) {
-            this.direction = Math.random() > 0.5 ? 1 : -1;
-            this.x = initial ? Math.random() * canvas.width : (this.direction === 1 ? -150 : canvas.width + 150);
-            this.y = Math.random() * (canvas.height * 0.35) + 30;
-            this.speed = (Math.random() * 0.35 + 0.25) * this.direction;
-            this.scale = Math.random() * 0.4 + 0.45;
-            this.trailLength = Math.random() * 90 + 70;
-        }
+  function aplicarDadosLiturgicos(dados, origemMsg) {
+    if (!dados) return;
 
-        update() {
-            this.x += this.speed;
-            if ((this.direction === 1 && this.x > canvas.width + 200) || 
-                (this.direction === -1 && this.x < -200)) {
-                this.reset(false);
-            }
-        }
-
-        draw() {
-            ctx.save();
-            ctx.translate(this.x, this.y);
-
-            const grad = ctx.createLinearGradient(0, 0, -this.direction * this.trailLength, 0);
-            grad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
-            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-            ctx.strokeStyle = grad;
-            ctx.lineWidth = 2 * this.scale;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(-this.direction * this.trailLength, 0);
-            ctx.stroke();
-
-            ctx.scale(this.direction * this.scale, this.scale);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 14, 2.2, 0, 0, Math.PI * 2);
-            ctx.moveTo(2, 0);
-            ctx.lineTo(-4, -12);
-            ctx.lineTo(-7, -12);
-            ctx.lineTo(-3, 0);
-            ctx.lineTo(-7, 12);
-            ctx.lineTo(-4, 12);
-            ctx.closePath();
-            ctx.moveTo(-10, 0);
-            ctx.lineTo(-14, -6);
-            ctx.lineTo(-12, 0);
-            ctx.fill();
-
-            ctx.restore();
-        }
+    if (dados.coleta) {
+      document.getElementById('rito-coleta').textContent = dados.coleta;
     }
-
-    class Monkey {
-        constructor() {
-            this.state = 'hidden';
-            this.timer = 180;
-            this.progress = 0;
-            this.edge = 'bottom';
-            this.pos = 0;
-            this.lookAngle = 0;
-        }
-
-        spawn() {
-            const edges = ['left', 'right', 'bottom'];
-            this.edge = edges[Math.floor(Math.random() * edges.length)];
-            
-            if (this.edge === 'bottom') {
-                this.pos = Math.random() * (canvas.width - 140) + 70;
-            } else {
-                this.pos = Math.random() * (canvas.height - 180) + 90;
-            }
-            
-            this.state = 'peeking_in';
-            this.progress = 0;
-            this.lookAngle = 0;
-        }
-
-        update() {
-            if (this.state === 'hidden') {
-                this.timer--;
-                if (this.timer <= 0) {
-                    this.spawn();
-                }
-            } else if (this.state === 'peeking_in') {
-                this.progress += 0.03;
-                if (this.progress >= 1) {
-                    this.progress = 1;
-                    this.state = 'looking';
-                    this.timer = Math.floor(Math.random() * 120) + 120;
-                }
-            } else if (this.state === 'looking') {
-                this.timer--;
-                this.lookAngle += 0.06;
-                if (this.timer <= 0) {
-                    this.state = 'peeking_out';
-                }
-            } else if (this.state === 'peeking_out') {
-                this.progress -= 0.03;
-                if (this.progress <= 0) {
-                    this.progress = 0;
-                    this.state = 'hidden';
-                    this.timer = Math.floor(Math.random() * 480) + 360;
-                }
-            }
-        }
-
-        draw() {
-            if (this.state === 'hidden' || this.progress <= 0) return;
-
-            ctx.save();
-            const ease = Math.sin(this.progress * Math.PI * 0.5);
-            const popDistance = ease * 36;
-
-            if (this.edge === 'bottom') {
-                ctx.translate(this.pos, canvas.height + 22 - popDistance);
-            } else if (this.edge === 'left') {
-                ctx.translate(-22 + popDistance, this.pos);
-                ctx.rotate(Math.PI / 2);
-            } else if (this.edge === 'right') {
-                ctx.translate(canvas.width + 22 - popDistance, this.pos);
-                ctx.rotate(-Math.PI / 2);
-            }
-
-            ctx.fillStyle = '#5c3a21';
-            ctx.beginPath();
-            ctx.arc(-20, -2, 8, 0, Math.PI * 2);
-            ctx.arc(20, -2, 8, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#e5b887';
-            ctx.beginPath();
-            ctx.arc(-20, -2, 4.5, 0, Math.PI * 2);
-            ctx.arc(20, -2, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#5c3a21';
-            ctx.beginPath();
-            ctx.arc(0, 0, 18, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(-4, -17);
-            ctx.quadraticCurveTo(0, -25, 3, -17);
-            ctx.fill();
-
-            ctx.fillStyle = '#e5b887';
-            ctx.beginPath();
-            ctx.arc(-6, -3, 7, 0, Math.PI * 2);
-            ctx.arc(6, -3, 7, 0, Math.PI * 2);
-            ctx.ellipse(0, 6, 11, 8, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(-6, -3, 4.2, 0, Math.PI * 2);
-            ctx.arc(6, -3, 4.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            const eyeShift = Math.sin(this.lookAngle) * 1.8;
-            ctx.fillStyle = '#1a1a1a';
-            ctx.beginPath();
-            ctx.arc(-6 + eyeShift, -3, 2.1, 0, Math.PI * 2);
-            ctx.arc(6 + eyeShift, -3, 2.1, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(-6.6 + eyeShift, -3.8, 0.8, 0, Math.PI * 2);
-            ctx.arc(5.4 + eyeShift, -3.8, 0.8, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#4a2e1b';
-            ctx.beginPath();
-            ctx.arc(-2.5, 4, 1.2, 0, Math.PI * 2);
-            ctx.arc(2.5, 4, 1.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = '#4a2e1b';
-            ctx.lineWidth = 1.4;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.arc(0, 7, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
-            ctx.stroke();
-
-            ctx.fillStyle = '#e5b887';
-            ctx.strokeStyle = '#5c3a21';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.ellipse(-16, 13, 5, 3.2, 0.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.ellipse(16, 13, 5, 3.2, -0.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.restore();
-        }
+    if (dados.primeiraLeituraRef) {
+      document.getElementById('ref-leitura1').textContent = dados.primeiraLeituraRef;
+    }
+    if (dados.primeiraLeituraTexto) {
+      document.getElementById('rito-leitura1').textContent = dados.primeiraLeituraTexto;
+    }
+    if (dados.salmoRef) {
+      document.getElementById('ref-salmo').textContent = dados.salmoRef;
+    }
+    if (dados.salmoTexto) {
+      document.getElementById('rito-salmo').textContent = dados.salmoTexto;
+    }
+    if (dados.segundaLeituraRef) {
+      document.getElementById('ref-leitura2').textContent = dados.segundaLeituraRef;
+    }
+    if (dados.segundaLeituraTexto) {
+      document.getElementById('rito-leitura2').textContent = dados.segundaLeituraTexto;
+    }
+    if (dados.evangelhoRef) {
+      document.getElementById('ref-evangelho').textContent = dados.evangelhoRef;
+    }
+    if (dados.evangelhoTexto) {
+      document.getElementById('rito-evangelho').textContent = dados.evangelhoTexto;
+    }
+    if (dados.oferendas) {
+      document.getElementById('rito-oferendas').textContent = dados.oferendas;
+    }
+    if (dados.posComunhao) {
+      document.getElementById('rito-pos-comunhao').textContent = dados.posComunhao;
     }
 
-    const birds = Array.from({ length: 5 }, () => new Bird());
-    const planes = Array.from({ length: 2 }, () => new Plane());
-    const monkey = new Monkey();
+    obterReflexaoEvangelho(false);
 
-    function animateSky() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const tituloCeleb = dados.titulo ? ` · ${dados.titulo}` : '';
+    const corLit = dados.cor ? ` · Cor: ${dados.cor}` : '';
+    elInfo.textContent = `${origemMsg}${tituloCeleb}${corLit}`;
+  }
 
-        planes.forEach(plane => {
-            plane.update();
-            plane.draw();
-        });
+  function normalizarRespostaAPI(json) {
+    if (!json || typeof json !== 'object') return null;
 
-        birds.forEach(bird => {
-            bird.update();
-            bird.draw();
-        });
+    const leituras = json.leituras || json.readings || {};
+    const oracoes = json.oracoes || json.prayers || {};
+    const p1 = json.primeiraLeitura || json.leitura1 || json.firstReading || leituras.primeiraLeitura || leituras.primeira_leitura || {};
+    const sl = json.salmo || json.psalm || leituras.salmo || {};
+    const p2 = json.segundaLeitura || json.leitura2 || json.secondReading || leituras.segundaLeitura || leituras.segunda_leitura || {};
+    const ev = json.evangelho || json.gospel || leituras.evangelho || {};
 
-        monkey.update();
-        monkey.draw();
+    const limparTextoLeitura = (valor) => String(valor || '')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')
+      .replace(/(?<=[A-Za-zÀ-ÿ])[0-9]+/g, '')
+      .replace(/[0-9]+(?=[A-Za-zÀ-ÿ])/g, '')
+      .replace(/(^|\n)([\t ]*)[0-9]{1,3}[.)]?[\t ]*(?=[A-Za-zÀ-ÿ])/g, '$1$2')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
 
-        requestAnimationFrame(animateSky);
+    const extrairTexto = (obj) => {
+      if (obj == null) return '';
+      if (typeof obj === 'string') return limparTextoLeitura(obj);
+      if (typeof obj === 'number') return String(obj);
+      if (Array.isArray(obj)) {
+        return limparTextoLeitura(obj.map(item => {
+          if (typeof item === 'string') return item;
+          if (!item || typeof item !== 'object') return '';
+          return String(item.texto || item.text || item.conteudo || item.content || item.versiculo || '').trim();
+        }).filter(Boolean).join('\n\n'));
+      }
+      const partes = obj.textos || obj.versiculos || obj.conteudo || obj.texto || obj.text || obj.content;
+      if (Array.isArray(partes)) return limparTextoLeitura(extrairTexto(partes));
+      if (partes && typeof partes === 'object') return limparTextoLeitura(extrairTexto(partes));
+      return limparTextoLeitura(partes || '');
+    };
+
+    const extrairRef = (obj, padrao) => {
+      if (!obj) return padrao;
+      if (typeof obj === 'string') return padrao;
+      if (Array.isArray(obj)) {
+        const primeiro = obj.find(x => x && typeof x === 'object') || {};
+        return String(primeiro.referencia || primeiro.ref || primeiro.titulo || primeiro.citacao || padrao).trim();
+      }
+      return String(obj.referencia || obj.ref || obj.titulo || obj.citacao || obj.referenciaBiblica || padrao).trim();
+    };
+
+    const texto1 = extrairTexto(p1);
+    const textoSalmo = extrairTexto(sl);
+    const texto2 = extrairTexto(p2);
+    const textoEv = extrairTexto(ev);
+    if (!texto1 && !textoSalmo && !textoEv) return null;
+
+    return {
+      titulo: json.liturgia || json.titulo || json.celebracao || json.nome || '',
+      cor: json.cor || json.corLiturgica || json.cor_liturgica || '',
+      coleta: extrairTexto(oracoes.coleta || json.coleta),
+      primeiraLeituraRef: extrairRef(p1, 'Primeira Leitura'),
+      primeiraLeituraTexto: texto1,
+      salmoRef: extrairRef(sl, 'Salmo Responsorial'),
+      salmoTexto: textoSalmo,
+      segundaLeituraRef: texto2 ? extrairRef(p2, 'Segunda Leitura') : 'Não prevista nesta celebração',
+      segundaLeituraTexto: texto2 || 'Não há segunda leitura nesta celebração.',
+      evangelhoRef: extrairRef(ev, 'Evangelho'),
+      evangelhoTexto: textoEv,
+      oferendas: extrairTexto(oracoes.oferendas || json.oferendas),
+      posComunhao: extrairTexto(oracoes.comunhao || oracoes.posComunhao || json.posComunhao)
+    };
+  }
+
+  async function buscarNaAPI(dataIso) {
+    const [ano, mes, dia] = dataIso.split('-');
+    const endpoints = [
+      `https://liturgia.up.railway.app/v2/?dia=${dia}&mes=${mes}&ano=${ano}`,
+      `https://liturgia.up.railway.app/v2/${dia}-${mes}`,
+      `https://api-liturgia-diaria.vercel.app/?date=${encodeURIComponent(dataIso)}`
+    ];
+
+    for (const url of endpoints) {
+      try {
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) continue;
+        const json = await resp.json();
+        const normalizado = normalizarRespostaAPI(json);
+        if (normalizado) return normalizado;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  window.carregarLiturgiaData = async function (forcarRede = false) {
+    const dataIso = inputData.value || hojeISO();
+    inputData.value = dataIso;
+    elDataLit.textContent = formatarDataBR(dataIso);
+
+    const cacheMapa = lerCache();
+    const entradaCache = cacheMapa[dataIso];
+
+    if (!forcarRede && entradaCache && entradaCache.dados) {
+      aplicarDadosLiturgicos(entradaCache.dados, 'Liturgia carregada do cache local');
+    } else {
+      elInfo.textContent = 'Consultando liturgia para a data selecionada...';
     }
 
-    animateSky();
+    const dadosRede = await buscarNaAPI(dataIso);
+    if (dadosRede) {
+      salvarCache(dataIso, dadosRede);
+      aplicarDadosLiturgicos(dadosRede, 'Liturgia atualizada online');
+    } else if (!entradaCache || !entradaCache.dados) {
+      elInfo.textContent = 'Não foi possível obter as leituras online. Verifique a conexão e tente Atualizar agora.';
+    } else {
+      elInfo.textContent = 'Sem conexão com a API agora; mantendo versão salva localmente.';
+    }
+  };
+
+  const inputEndpoint = document.getElementById('urlEndpointReflexaoIA');
+  if (inputEndpoint) {
+    inputEndpoint.value = obterEndpointReflexaoIA();
+    salvarEndpointReflexaoIA(inputEndpoint.value);
+  }
+  inputData.value = hojeISO();
+  obterReflexaoEvangelho(false);
+  window.carregarLiturgiaData(false);
+})();
 </script>
 </body>
 </html>
