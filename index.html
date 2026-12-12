@@ -233,7 +233,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
    </div>
 
    <div class="pasta-box">
-    <label for="caminhoPastaCanticos"><strong>Pasta dos cânticos / MP3 (opcional)</strong> (caminho/URL relativa ou pasta local):</label>
+    <label for="caminhoPastaCanticos"><strong>Pasta dos cânticos / MP3 da celebração</strong> (caminho/URL relativa ou pasta local):</label>
     <div class="controls" style="margin-top:6px">
      <input id="caminhoPastaCanticos" type="text" placeholder="Ex.: ./canticos ou canticos/" style="min-width:240px;flex:1" onchange="definirPastaCanticos(this.value)">
      <button type="button" class="secondary small" onclick="aplicarPastaCanticos()">Carregar pasta</button>
@@ -303,8 +303,8 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
  <div class="reading" id="rito-homilia">Seguir o Senhor pede desapego do que nos prende — como medos, mágoas e comodismo — e coragem para agir com caridade e simplicidade no dia a dia.</div>
 
  <div class="reflection-box">
-  <h3>Comentário do Evangelho — reflexão opcional (aprox. 5 minutos)</h3>
-  <p class="meta">Uma meditação contextualizada a partir do Evangelho do dia. Não faz parte da leitura automática da missa.</p>
+  <h3>Comentário do Evangelho — reflexão da celebração (aprox. 5 minutos)</h3>
+  <p class="meta">Meditação contextualizada a partir do Evangelho do dia, integrada à celebração e à leitura automática da missa.</p>
   <div class="pasta-box" style="margin:10px 0">
    <label for="urlEndpointReflexaoIA"><strong>Endpoint da IA (backend próprio)</strong> (opcional — se vazio ou offline, usa modelo contextual local):</label>
    <div class="controls" style="margin-top:6px">
@@ -313,7 +313,7 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
    </div>
    <p id="statusReflexaoIA" class="meta" style="margin:6px 0 0"></p>
   </div>
-  <div class="reading" id="comentario-longo">Selecione ou atualize a data da celebração para preparar a reflexão do Evangelho.</div>
+  <div class="reading" id="comentario-longo">Preparando o comentário do Evangelho para a celebração...</div>
   <div class="controls">
    <button type="button" onclick="ouvirComentarioLongo()">▶ Ouvir reflexão de 5 minutos</button>
    <button type="button" class="secondary" onclick="pararFala()">■ Parar tudo</button>
@@ -386,21 +386,21 @@ const LETRAS_RESERVA_PADRAO = {
 };
 
 const PADRAO_POR_EVENTO = {
-  'rito-acolhida': { ativo: false, arquivo: '01-acolhida.mp3' },
-  'rito-penitencial': { ativo: false, arquivo: '02-penitencial.mp3' },
-  'rito-gloria': { ativo: false, arquivo: '03-gloria.mp3' },
-  'rito-coleta': { ativo: false, arquivo: '04-coleta.mp3' },
-  'rito-leitura1': { ativo: false, arquivo: '05-palavra.mp3' },
-  'rito-salmo': { ativo: false, arquivo: '06-salmo.mp3' },
-  'rito-leitura2': { ativo: false, arquivo: '05-palavra.mp3' },
-  'rito-aclamacao': { ativo: false, arquivo: '07-aclamacao.mp3' },
-  'rito-evangelho': { ativo: false, arquivo: '05-palavra.mp3' },
-  'rito-homilia': { ativo: false, arquivo: '08-meditacao.mp3' },
-  'rito-oferendas': { ativo: false, arquivo: '09-oferendas.mp3' },
-  'rito-eucaristica': { ativo: false, arquivo: '10-santo.mp3' },
-  'rito-comunhao': { ativo: false, arquivo: '11-comunhao.mp3' },
-  'rito-pos-comunhao': { ativo: false, arquivo: '12-pos-comunhao.mp3' },
-  'rito-bencao': { ativo: false, arquivo: '13-despedida.mp3' }
+  'rito-acolhida': { ativo: true, arquivo: '01-acolhida.mp3' },
+  'rito-penitencial': { ativo: true, arquivo: '02-penitencial.mp3' },
+  'rito-gloria': { ativo: true, arquivo: '03-gloria.mp3' },
+  'rito-coleta': { ativo: true, arquivo: '04-coleta.mp3' },
+  'rito-leitura1': { ativo: true, arquivo: '05-palavra.mp3' },
+  'rito-salmo': { ativo: true, arquivo: '06-salmo.mp3' },
+  'rito-leitura2': { ativo: true, arquivo: '05-palavra.mp3' },
+  'rito-aclamacao': { ativo: true, arquivo: '07-aclamacao.mp3' },
+  'rito-evangelho': { ativo: true, arquivo: '05-palavra.mp3' },
+  'rito-homilia': { ativo: true, arquivo: '08-meditacao.mp3' },
+  'rito-oferendas': { ativo: true, arquivo: '09-oferendas.mp3' },
+  'rito-eucaristica': { ativo: true, arquivo: '10-santo.mp3' },
+  'rito-comunhao': { ativo: true, arquivo: '11-comunhao.mp3' },
+  'rito-pos-comunhao': { ativo: true, arquivo: '12-pos-comunhao.mp3' },
+  'rito-bencao': { ativo: true, arquivo: '13-despedida.mp3' }
 };
 
 const TEMAS_CORES = {
@@ -623,8 +623,9 @@ function carregarEstadoCanticos() {
     const eventosMesclados = {};
     for (const chave of Object.keys(PADRAO_POR_EVENTO)) {
       const cfgSalvo = salvo.eventos && salvo.eventos[chave] ? salvo.eventos[chave] : {};
+      const ativoForcado = cfgSalvo.ativo === false ? true : (cfgSalvo.ativo !== undefined ? Boolean(cfgSalvo.ativo) : true);
       eventosMesclados[chave] = {
-        ativo: Boolean(cfgSalvo.ativo),
+        ativo: ativoForcado,
         arquivo: typeof cfgSalvo.arquivo === 'string' && cfgSalvo.arquivo
           ? cfgSalvo.arquivo
           : PADRAO_POR_EVENTO[chave].arquivo
@@ -810,15 +811,6 @@ async function atualizarOpcoesDaPasta() {
   await renderizarCaixasCanticos();
 }
 
-function atualizarBotoesCanticoNaTela() {
-  const botoes = document.querySelectorAll('button[data-btn-cantico]');
-  botoes.forEach(btn => {
-    const evId = btn.getAttribute('data-btn-cantico');
-    const estaTocandoEste = canalAtivo === 'musica' && eventoHinoAtivoId === evId;
-    btn.textContent = estaTocandoEste ? '⏹ Parar música e continuar missa' : '♪ Tocar hino agora';
-  });
-}
-
 function vincularPlayersAudioNativos() {
   const players = document.querySelectorAll('audio.cantico-player');
   players.forEach(player => {
@@ -876,9 +868,10 @@ async function renderizarCaixasCanticos() {
   for (const box of boxes) {
     const eventoId = box.getAttribute('data-cantico-evento');
     if (!estadoCanticos.eventos[eventoId]) {
-      estadoCanticos.eventos[eventoId] = { ativo: false, arquivo: opcoesCanticos[0]?.arquivo || '' };
+      estadoCanticos.eventos[eventoId] = { ativo: true, arquivo: opcoesCanticos[0]?.arquivo || '' };
     }
     const cfg = estadoCanticos.eventos[eventoId];
+    cfg.ativo = true;
     const arqAtual = cfg.arquivo || (opcoesCanticos[0]?.arquivo || '');
     const info = await lerConteudoArquivoPasta(arqAtual);
 
@@ -890,30 +883,28 @@ async function renderizarCaixasCanticos() {
       `;
     } else {
       const notaFonte = info.fonte === 'reserva'
-        ? `\n(Opcional — sem arquivo externo carregado; usando letra de apoio para "${arqAtual}")`
+        ? `\n(Letra litúrgica de apoio para "${arqAtual}" até carregamento de áudio/arquivo na pasta)`
         : '';
       conteudoCorpo = `<div class="cantico-letra">${info.texto}${notaFonte}</div>`;
     }
 
-    const estaTocandoEste = canalAtivo === 'musica' && eventoHinoAtivoId === eventoId;
-
-    box.classList.toggle('desativado', !cfg.ativo);
+    box.classList.remove('desativado');
     box.innerHTML = `
       <div class="cantico-header">
         <label class="cantico-toggle">
-          <input type="checkbox" ${cfg.ativo ? 'checked' : ''} onchange="alternarCanticoEvento('${eventoId}', this.checked)">
-          <span><strong>Cântico selecionado (música antes da leitura)</strong></span>
+          <input type="checkbox" checked onchange="alternarCanticoEvento('${eventoId}', this.checked)">
+          <span><strong>Cântico da celebração (integrante do rito)</strong></span>
         </label>
         <div class="controls" style="margin-top:0">
           <select aria-label="Música ou cântico para ${eventoId}" onchange="trocarArquivoCantico('${eventoId}', this.value)">
             ${opcoesCanticos.map(op => `<option value="${op.arquivo}" ${op.arquivo === arqAtual ? 'selected' : ''}>${op.titulo}</option>`).join('')}
           </select>
-          <button type="button" class="secondary small" data-btn-cantico="${eventoId}" onclick="alternarOuAcionarCantico('${eventoId}')">${estaTocandoEste ? '⏹ Parar música e continuar missa' : '♪ Tocar hino agora'}</button>
         </div>
       </div>
       ${conteudoCorpo}
     `;
   }
+  salvarEstadoCanticos();
   vincularPlayersAudioNativos();
 }
 
@@ -921,7 +912,7 @@ function definirPastaCanticos(valor) {
   estadoCanticos.pasta = normalizarPasta(valor);
   document.getElementById('caminhoPastaCanticos').value = estadoCanticos.pasta;
   salvarEstadoCanticos();
-  atualizarInfoPasta(`Pasta configurada: ${estadoCanticos.pasta} (opcional)`);
+  atualizarInfoPasta(`Pasta configurada: ${estadoCanticos.pasta}`);
 }
 
 async function aplicarPastaCanticos() {
@@ -978,7 +969,7 @@ async function carregarPastaLocalArquivos(fileList) {
 }
 
 function alternarCanticoEvento(eventoId, ativo) {
-  estadoCanticos.eventos[eventoId].ativo = Boolean(ativo);
+  estadoCanticos.eventos[eventoId].ativo = true;
   salvarEstadoCanticos();
   renderizarCaixasCanticos();
 }
@@ -1000,6 +991,7 @@ const ORDEM_RITOS = [
   { id: 'rito-aclamacao', titulo: 'Liturgia da Palavra — Aclamação ao Evangelho' },
   { id: 'rito-evangelho', titulo: 'Liturgia da Palavra — Evangelho' },
   { id: 'rito-homilia', titulo: 'Liturgia da Palavra — Homilia / Reflexão' },
+  { id: 'comentario-longo', titulo: 'Liturgia da Palavra — Comentário do Evangelho' },
   { id: 'rito-oferendas', titulo: 'Liturgia Eucarística — Oferendas' },
   { id: 'rito-eucaristica', titulo: 'Liturgia Eucarística — Oração Eucarística' },
   { id: 'rito-comunhao', titulo: 'Liturgia Eucarística — Comunhão' },
@@ -1028,7 +1020,6 @@ function atualizarControlesHino() {
   const estaTocandoMusica = canalAtivo === 'musica';
   const btn = document.getElementById('btnPararMusicaContinuar');
   if (btn) btn.disabled = !estaTocandoMusica;
-  atualizarBotoesCanticoNaTela();
 }
 
 function carregarVozes() {
@@ -1103,6 +1094,10 @@ async function montarFilaMissa(aPartirDeEventoId = null) {
   const fila = [];
   let iniciar = !aPartirDeEventoId;
 
+  if (typeof window.obterReflexaoEvangelho === 'function') {
+    await window.obterReflexaoEvangelho(false);
+  }
+
   for (const item of ORDEM_RITOS) {
     if (!iniciar && item.id === aPartirDeEventoId) {
       iniciar = true;
@@ -1110,9 +1105,9 @@ async function montarFilaMissa(aPartirDeEventoId = null) {
     if (!iniciar) continue;
 
     const cfg = estadoCanticos.eventos[item.id];
-    const canticoSelecionado = Boolean(cfg && cfg.ativo && cfg.arquivo);
+    const temCanticoConfigurado = Boolean(cfg && cfg.arquivo);
 
-    if (canticoSelecionado) {
+    if (temCanticoConfigurado) {
       const info = await lerConteudoArquivoPasta(cfg.arquivo);
       if (info.audioUrl) {
         fila.push({
@@ -1137,7 +1132,9 @@ async function montarFilaMissa(aPartirDeEventoId = null) {
 
     const el = document.getElementById(item.id);
     if (!el) continue;
-    for (const p of quebrarEmTrechos(el.innerText)) {
+    const textoBloco = (el.innerText || el.textContent || '').trim();
+    if (!textoBloco) continue;
+    for (const p of quebrarEmTrechos(textoBloco)) {
       fila.push({ tipo: 'missa', titulo: item.titulo, texto: p, alvoId: item.id });
     }
   }
@@ -1319,60 +1316,6 @@ function reproduzirPassoHino(passo, token, aoConcluirUmaVez) {
   speechSynthesis.speak(utter);
 }
 
-async function alternarOuAcionarCantico(eventoId) {
-  if (canalAtivo === 'musica' && eventoHinoAtivoId === eventoId) {
-    await pararMusicaEContinuarMissa();
-    return;
-  }
-
-  tokenExecucaoAtual += 1;
-  const token = tokenExecucaoAtual;
-
-  if (missaEmAndamento && filaMissa.length > 0 && !contextoRetomadaMissa) {
-    contextoRetomadaMissa = {
-      fila: filaMissa.slice(),
-      indice: Math.min(indiceMissa, filaMissa.length - 1),
-      iniciarDoEventoId: null
-    };
-  } else if (!contextoRetomadaMissa) {
-    contextoRetomadaMissa = {
-      fila: [],
-      indice: 0,
-      iniciarDoEventoId: eventoId
-    };
-  }
-
-  pararFalaSemPerderRetomada();
-  pararMusicaSemPerderRetomada();
-
-  const cfg = estadoCanticos.eventos[eventoId];
-  const arq = cfg?.arquivo || '01-acolhida.mp3';
-  const info = await lerConteudoArquivoPasta(arq);
-  if (token !== tokenExecucaoAtual) return;
-
-  pausadoManual = false;
-  missaEmAndamento = true;
-
-  filaMissa = info.audioUrl
-    ? [{
-        tipo: 'hino',
-        titulo: `Música (${arq})`,
-        audioUrl: info.audioUrl,
-        texto: '',
-        textoFallback: obterReservaArquivo(arq),
-        alvoId: eventoId
-      }]
-    : quebrarEmTrechos(info.texto || obterReservaArquivo(arq)).map(tc => ({
-        tipo: 'hino',
-        titulo: `Cântico (${arq})`,
-        texto: tc,
-        alvoId: eventoId
-      }));
-
-  indiceMissa = 0;
-  falarProximoBloco(token);
-}
-
 async function pararMusicaEContinuarMissa() {
   tokenExecucaoAtual += 1;
   pararFalaSemPerderRetomada();
@@ -1506,7 +1449,7 @@ function pararFala() {
 }
 
 document.getElementById('caminhoPastaCanticos').value = estadoCanticos.pasta;
-atualizarInfoPasta(`Pasta configurada: ${estadoCanticos.pasta} (opcional). Informe a pasta ou clique em "Escolher pasta local".`);
+atualizarInfoPasta(`Pasta configurada: ${estadoCanticos.pasta}. Informe a pasta ou clique em "Escolher pasta local".`);
 atualizarOpcoesDaPasta();
 
 if (temFala()) {
@@ -1675,6 +1618,8 @@ async function obterReflexaoEvangelho(forcarNova = false) {
   }
 }
 
+window.obterReflexaoEvangelho = obterReflexaoEvangelho;
+
 window.regenerarReflexaoIA = async function (forcarNova = true) {
   await obterReflexaoEvangelho(forcarNova);
 };
@@ -1743,7 +1688,7 @@ async function ouvirComentarioLongo() {
     } catch (_) {}
   }
 
-  function aplicarDadosLiturgicos(dados, origemMsg) {
+  async function aplicarDadosLiturgicos(dados, origemMsg) {
     if (!dados) return;
 
     if (dados.coleta) {
@@ -1780,7 +1725,7 @@ async function ouvirComentarioLongo() {
       document.getElementById('rito-pos-comunhao').textContent = dados.posComunhao;
     }
 
-    obterReflexaoEvangelho(false);
+    await obterReflexaoEvangelho(false);
 
     const tituloCeleb = dados.titulo ? ` · ${dados.titulo}` : '';
     const corLit = dados.cor ? ` · Cor: ${dados.cor}` : '';
@@ -1885,7 +1830,7 @@ async function ouvirComentarioLongo() {
     const entradaCache = cacheMapa[dataIso];
 
     if (!forcarRede && entradaCache && entradaCache.dados) {
-      aplicarDadosLiturgicos(entradaCache.dados, 'Liturgia carregada do cache local');
+      await aplicarDadosLiturgicos(entradaCache.dados, 'Liturgia carregada do cache local');
     } else {
       elInfo.textContent = 'Consultando liturgia para a data selecionada...';
     }
@@ -1893,10 +1838,12 @@ async function ouvirComentarioLongo() {
     const dadosRede = await buscarNaAPI(dataIso);
     if (dadosRede) {
       salvarCache(dataIso, dadosRede);
-      aplicarDadosLiturgicos(dadosRede, 'Liturgia atualizada online');
+      await aplicarDadosLiturgicos(dadosRede, 'Liturgia atualizada online');
     } else if (!entradaCache || !entradaCache.dados) {
+      await obterReflexaoEvangelho(false);
       elInfo.textContent = 'Não foi possível obter as leituras online. Verifique a conexão e tente Atualizar agora.';
     } else {
+      await obterReflexaoEvangelho(false);
       elInfo.textContent = 'Sem conexão com a API agora; mantendo versão salva localmente.';
     }
   };
