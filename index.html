@@ -32,7 +32,7 @@ h3{color:#e5ce8e;margin:14px 0 6px;font-size:18px}
 .avatar-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .avatar{width:140px;height:160px;border-radius:48% 48% 20% 20%;background:linear-gradient(#eee3cb 0 35%,#6c2528 36% 100%);position:relative;display:grid;place-items:start center;border:3px solid var(--gold);flex:none;overflow:hidden}
 .avatar:before{content:"";position:absolute;top:8px;width:78px;height:28px;border-radius:50% 50% 20% 20%;background:#e8e1d1;z-index:2}
-.avatar:after{content:"���";position:absolute;top:98px;color:var(--gold);font-size:28px}
+.avatar:after{content:"✝";position:absolute;top:98px;color:var(--gold);font-size:28px}
 .avatar .face{position:absolute;top:26px;width:64px;height:74px;border-radius:48%;background:#c98f69;border:2px solid #714d3c;z-index:1}
 .face:before{content:"";position:absolute;top:28px;left:12px;width:7px;height:4px;border-radius:50%;background:#34251e;box-shadow:29px 0 #34251e}
 .face:after{content:"";position:absolute;top:47px;left:26px;width:12px;height:5px;border-radius:50%;background:#713c36}
@@ -166,24 +166,24 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
 </head>
 <body>
 <header>
- <div class="cross">���</div>
- <h1>Missa Virtual Completa</h1>
- <p>Acompanhamento lit��rgico em ordem com leitura em voz alta</p>
- <p id="dataLiturgica" class="citation"></p>
  <img class="imagem-topo" src="https://raw.githubusercontent.com/Helenioht/Missa-virtual-/main/IMG_20261214_124228.jpg" alt="Imagem da celebração" loading="eager">
+ <div class="cross">✝</div>
+ <h1>Missa Virtual Completa</h1>
+ <p>Acompanhamento litúrgico em ordem com leitura em voz alta</p>
+ <p id="dataLiturgica" class="citation"></p>
 </header>
 <main>
 <section class="card" id="sec-controle">
- <h2>Controle de Celebra����o e Voz</h2>
+ <h2>Controle de Celebração e Voz</h2>
  <div class="avatar-wrap">
   <div class="avatar" id="avatar" role="img" aria-label="Avatar ilustrado de celebrante"><span class="stole"></span><span class="face"><i></i><b></b><em></em></span></div>
   <div class="speech">
-   <p id="statusLeitura" class="meta">Pronto para iniciar a leitura completa da celebra����o.</p>
+   <p id="statusLeitura" class="meta">Pronto para iniciar a leitura completa da celebração.</p>
    <div class="controls">
-    <button type="button" onclick="lerMissaCompleta()">��� Ler Missa inteira</button>
-    <button type="button" class="secondary" onclick="pausarRetomar()">��� Pausar / Continuar</button>
-    <button type="button" class="secondary" id="btnPararMusicaContinuar" onclick="pararMusicaEContinuarMissa()" disabled>��� Parar m��sica e continuar missa</button>
-    <button type="button" class="secondary" onclick="pararFala()">��� Parar tudo</button>
+    <button type="button" onclick="lerMissaCompleta()">▶ Ler Missa inteira</button>
+    <button type="button" class="secondary" onclick="pausarRetomar()">⏸ Pausar / Continuar</button>
+    <button type="button" class="secondary" id="btnPararMusicaContinuar" onclick="pararMusicaEContinuarMissa()" disabled>⏹ Parar música e continuar missa</button>
+    <button type="button" class="secondary" onclick="pararFala()">■ Parar tudo</button>
    </div>
    <div class="grid-controls">
     <div>
@@ -193,18 +193,18 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
     <div>
      <label for="seletorIdioma" data-i18n="label_idioma">Idioma:</label><br>
      <select id="seletorIdioma" onchange="alterarIdioma(this.value)">
-      <option value="pt-BR">Portugu��s (Brasil)</option>
+      <option value="pt-BR">Português (Brasil)</option>
       <option value="en-US">English (US)</option>
-      <option value="es-ES">Espa��ol</option>
+      <option value="es-ES">Español</option>
       <option value="it-IT">Italiano</option>
-      <option value="fr-FR">Fran��ais</option>
+      <option value="fr-FR">Français</option>
       <option value="la">Latina (Latim)</option>
      </select>
     </div>
     <div>
      <label for="temaCorFundo" data-i18n="label_tema_cor">Cor de fundo:</label><br>
      <select id="temaCorFundo" onchange="aplicarTemaPredefinido(this.value)">
-      <option value="verde">Verde Lit��rgico</option>
+      <option value="verde">Verde Litúrgico</option>
       <option value="roxo">Roxo Quaresmal</option>
       <option value="vermelho">Vermelho Pentecostes</option>
       <option value="azul">Azul Mariano</option>
@@ -226,28 +226,27 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
      <input id="ritmoVoz" type="range" min="0.6" max="1.4" step="0.05" value="0.95" oninput="atualizarRitmo()">
     </div>
     <div>
-     <label for="dataEscolhida">Data da celebra����o:</label><br>
+     <label for="dataEscolhida">Data da celebração:</label><br>
      <input id="dataEscolhida" type="date" onchange="carregarLiturgiaData()">
     </div>
     <div>
      <br>
-     <button type="button" class="secondary" onclick="carregarLiturgiaData(true)">��� Atualizar agora</button>
+     <button type="button" class="secondary" onclick="carregarLiturgiaData(true)">↻ Atualizar agora</button>
     </div>
    </div>
 
    <div class="pasta-box">
-    <label for="caminhoPastaCanticos"><strong>Pasta dos c��nticos / MP3 da celebra����o</strong> (caminho/URL relativa ou pasta local):</label>
+    <label for="caminhoPastaCanticos"><strong>Pasta dos cânticos / MP3 da celebração</strong> (caminho/URL relativa ou pasta local):</label>
     <div class="controls" style="margin-top:6px">
      <input id="caminhoPastaCanticos" type="text" placeholder="Ex.: ./canticos ou canticos/" style="min-width:240px;flex:1" onchange="definirPastaCanticos(this.value)">
      <button type="button" class="secondary small" onclick="aplicarPastaCanticos()">Carregar pasta</button>
      <label class="secondary small" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click();}" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:30px;cursor:pointer;color:#fff">
-      ���� Escolher pasta local
+      📁 Escolher pasta local
       <input id="seletorPastaLocal" type="file" webkitdirectory directory multiple accept=".txt,.md,.json,.mp3,.ogg,.wav,.m4a,audio/*,text/*" style="display:none" onchange="carregarPastaLocalArquivos(this.files)">
      </label>
     </div>
-    <p class="meta" style="margin:8px 0 0">Os cânticos estão disponíveis na sua pasta do Google Drive:</p>
-    <p style="margin:5px 0 0"><a href="https://drive.google.com/drive/folders/1bKxBowFOrsyiobUzyMrDjQY9JcojLQN_" target="_blank" rel="noopener" style="color:var(--gold);font-weight:bold">🎵 Abrir pasta de cânticos no Google Drive</a></p>
     <p id="infoPastaCanticos" class="meta" style="margin:6px 0 0"></p>
+    <p style="margin:5px 0 0"><a href="https://drive.google.com/drive/folders/1bKxBowFOrsyiobUzyMrDjQY9JcojLQN_" target="_blank" rel="noopener" style="color:var(--gold);font-weight:bold">🎵 Abrir pasta de cânticos no Google Drive</a></p>
    </div>
 
    <p id="infoLiturgia" class="meta"></p>
@@ -259,21 +258,21 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
  <h2>1. Ritos Iniciais</h2>
 
  <div class="cantico-box" data-cantico-evento="rito-acolhida"></div>
- <h3>Acolhida e Sauda����o</h3>
- <div class="reading" id="rito-acolhida">Reunimo-nos em nome do Pai, do Filho e do Esp��rito Santo. A gra��a e a paz de Deus estejam conosco. Preparemos o cora����o para escutar a Palavra e celebrar este momento de ora����o.</div>
+ <h3>Acolhida e Saudação</h3>
+ <div class="reading" id="rito-acolhida">Reunimo-nos em nome do Pai, do Filho e do Espírito Santo. A graça e a paz de Deus estejam conosco. Preparemos o coração para escutar a Palavra e celebrar este momento de oração.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-penitencial"></div>
  <h3>Ato Penitencial</h3>
- <div class="reading" id="rito-penitencial">Reconhe��amos com humildade nossas falhas, omiss��es e limita����es diante de Deus e dos irm��os, pedindo miseric��rdia para caminhar com sinceridade.</div>
+ <div class="reading" id="rito-penitencial">Reconheçamos com humildade nossas falhas, omissões e limitações diante de Deus e dos irmãos, pedindo misericórdia para caminhar com sinceridade.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-gloria"></div>
- <h3>Gl��ria a Deus</h3>
- <div class="reading" id="rito-gloria">Louvamos a Deus nas alturas, bendizemos a sua gl��ria e agradecemos pelo dom da vida, da paz e da salva����o oferecida a toda a humanidade.</div>
+ <h3>Glória a Deus</h3>
+ <div class="reading" id="rito-gloria">Louvamos a Deus nas alturas, bendizemos a sua glória e agradecemos pelo dom da vida, da paz e da salvação oferecida a toda a humanidade.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-coleta"></div>
- <h3>Ora����o do Dia (Coleta)</h3>
- <p class="citation" id="ref-coleta">Ora����o da celebra����o</p>
- <div class="reading" id="rito-coleta">�� Deus, orientai nossos passos e pensamentos segundo a vossa vontade, para que possamos responder ao vosso chamado com fidelidade e amor.</div>
+ <h3>Oração do Dia (Coleta)</h3>
+ <p class="citation" id="ref-coleta">Oração da celebração</p>
+ <div class="reading" id="rito-coleta">Ó Deus, orientai nossos passos e pensamentos segundo a vossa vontade, para que possamos responder ao vosso chamado com fidelidade e amor.</div>
 </section>
 
 <section class="card" data-rito="Liturgia da Palavra">
@@ -282,79 +281,79 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
  <div class="cantico-box" data-cantico-evento="rito-leitura1"></div>
  <h3>Primeira Leitura</h3>
  <p class="citation" id="ref-leitura1">Leitura do dia</p>
- <div class="reading" id="rito-leitura1">A escuta da Palavra desperta a f�� e convida a testemunhar o amor de Deus nas escolhas cotidianas.</div>
+ <div class="reading" id="rito-leitura1">A escuta da Palavra desperta a fé e convida a testemunhar o amor de Deus nas escolhas cotidianas.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-salmo"></div>
  <h3>Salmo Responsorial</h3>
  <p class="citation" id="ref-salmo">Salmo do dia</p>
- <div class="reading" id="rito-salmo">A cria����o inteira proclama a grandeza do Senhor e anuncia suas obras em todo o tempo.</div>
+ <div class="reading" id="rito-salmo">A criação inteira proclama a grandeza do Senhor e anuncia suas obras em todo o tempo.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-leitura2"></div>
  <h3>Segunda Leitura</h3>
- <p class="citation" id="ref-leitura2">Quando prevista na celebra����o</p>
+ <p class="citation" id="ref-leitura2">Quando prevista na celebração</p>
  <div class="reading" id="rito-leitura2">Nesta data, a liturgia concentra-se na primeira leitura, no salmo e no Evangelho.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-aclamacao"></div>
- <h3>Aclama����o ao Evangelho</h3>
- <div class="reading" id="rito-aclamacao">Aleluia. Disponhamos o cora����o para acolher a Palavra que ilumina o caminho e orienta a nossa resposta a Cristo.</div>
+ <h3>Aclamação ao Evangelho</h3>
+ <div class="reading" id="rito-aclamacao">Aleluia. Disponhamos o coração para acolher a Palavra que ilumina o caminho e orienta a nossa resposta a Cristo.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-evangelho"></div>
  <h3>Evangelho</h3>
  <p class="citation" id="ref-evangelho">Evangelho do dia</p>
- <div class="reading" id="rito-evangelho">Jesus passa ao encontro de pessoas em seu trabalho di��rio e faz um convite direto para segui-lo e participar de sua miss��o.</div>
+ <div class="reading" id="rito-evangelho">Jesus passa ao encontro de pessoas em seu trabalho diário e faz um convite direto para segui-lo e participar de sua missão.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-homilia"></div>
- <h3>Homilia / Reflex��o breve</h3>
- <div class="reading" id="rito-homilia">Seguir o Senhor pede desapego do que nos prende ��� como medos, m��goas e comodismo ��� e coragem para agir com caridade e simplicidade no dia a dia.</div>
+ <h3>Homilia / Reflexão breve</h3>
+ <div class="reading" id="rito-homilia">Seguir o Senhor pede desapego do que nos prende — como medos, mágoas e comodismo — e coragem para agir com caridade e simplicidade no dia a dia.</div>
 
  <div class="reflection-box">
-  <h3>Coment��rio do Evangelho ��� reflex��o da celebra����o (aprox. 5 minutos)</h3>
-  <p class="meta">Medita����o contextualizada a partir do Evangelho do dia, integrada �� celebra����o e �� leitura autom��tica da missa.</p>
+  <h3>Comentário do Evangelho — reflexão da celebração (aprox. 5 minutos)</h3>
+  <p class="meta">Meditação contextualizada a partir do Evangelho do dia, integrada à celebração e à leitura automática da missa.</p>
   <div class="pasta-box" style="margin:10px 0">
-   <label for="urlEndpointReflexaoIA"><strong>Endpoint da IA (backend pr��prio)</strong> (opcional ��� se vazio ou offline, usa modelo contextual local):</label>
+   <label for="urlEndpointReflexaoIA"><strong>Endpoint da IA (backend próprio)</strong> (opcional — se vazio ou offline, usa modelo contextual local):</label>
    <div class="controls" style="margin-top:6px">
     <input id="urlEndpointReflexaoIA" type="text" placeholder="Ex.: https://seu-servidor.com/api/reflexao-evangelho" style="min-width:260px;flex:1" onchange="salvarEndpointReflexaoIA(this.value)">
-    <button type="button" class="secondary small" onclick="regenerarReflexaoIA(true)">��� Gerar nova reflex��o</button>
+    <button type="button" class="secondary small" onclick="regenerarReflexaoIA(true)">↻ Gerar nova reflexão</button>
    </div>
    <p id="statusReflexaoIA" class="meta" style="margin:6px 0 0"></p>
   </div>
-  <div class="reading" id="comentario-longo">Preparando o coment��rio do Evangelho para a celebra����o...</div>
+  <div class="reading" id="comentario-longo">Preparando o comentário do Evangelho para a celebração...</div>
   <div class="controls">
-   <button type="button" onclick="ouvirComentarioLongo()">��� Ouvir reflex��o de 5 minutos</button>
-   <button type="button" class="secondary" onclick="pararFala()">��� Parar tudo</button>
+   <button type="button" onclick="ouvirComentarioLongo()">▶ Ouvir reflexão de 5 minutos</button>
+   <button type="button" class="secondary" onclick="pararFala()">■ Parar tudo</button>
   </div>
  </div>
 </section>
 
-<section class="card" data-rito="Liturgia Eucar��stica">
- <h2>3. Liturgia Eucar��stica</h2>
+<section class="card" data-rito="Liturgia Eucarística">
+ <h2>3. Liturgia Eucarística</h2>
 
  <div class="cantico-box" data-cantico-evento="rito-oferendas"></div>
- <h3>Prepara����o das Oferendas</h3>
- <div class="reading" id="rito-oferendas">Apresentamos a Deus os frutos do trabalho e da vida, pedindo que nossa entrega seja acolhida com esp��rito sincero.</div>
+ <h3>Preparação das Oferendas</h3>
+ <div class="reading" id="rito-oferendas">Apresentamos a Deus os frutos do trabalho e da vida, pedindo que nossa entrega seja acolhida com espírito sincero.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-eucaristica"></div>
- <h3>Ora����o Eucar��stica e Aclama����o</h3>
- <div class="reading" id="rito-eucaristica">Demos gra��as ao Senhor nosso Deus. Santo �� o Senhor, Deus do universo. Anunciamos e proclamamos a mem��ria da entrega de Cristo por n��s.</div>
+ <h3>Oração Eucarística e Aclamação</h3>
+ <div class="reading" id="rito-eucaristica">Demos graças ao Senhor nosso Deus. Santo é o Senhor, Deus do universo. Anunciamos e proclamamos a memória da entrega de Cristo por nós.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-comunhao"></div>
- <h3>Rito da Comunh��o</h3>
- <div class="reading" id="rito-comunhao">Unidos como filhos e filhas de Deus, rezamos pedindo o p��o de cada dia, o perd��o m��tuo e a paz, preparando-nos para a comunh��o espiritual.</div>
+ <h3>Rito da Comunhão</h3>
+ <div class="reading" id="rito-comunhao">Unidos como filhos e filhas de Deus, rezamos pedindo o pão de cada dia, o perdão mútuo e a paz, preparando-nos para a comunhão espiritual.</div>
 </section>
 
 <section class="card" data-rito="Ritos Finais">
  <h2>4. Ritos Finais</h2>
 
  <div class="cantico-box" data-cantico-evento="rito-pos-comunhao"></div>
- <h3>Ora����o depois da Comunh��o</h3>
- <div class="reading" id="rito-pos-comunhao">Senhor, que o alimento espiritual recebido fortale��a a nossa f�� e nos ajude a viver em comunh��o.</div>
+ <h3>Oração depois da Comunhão</h3>
+ <div class="reading" id="rito-pos-comunhao">Senhor, que o alimento espiritual recebido fortaleça a nossa fé e nos ajude a viver em comunhão.</div>
 
  <div class="cantico-box" data-cantico-evento="rito-bencao"></div>
- <h3>B��n����o e Despedida</h3>
- <div class="reading" id="rito-bencao">Que o Senhor nos aben��oe e nos guarde, conceda paz ao nosso cora����o e nos envie a viver o Evangelho. Am��m. Em nome do Pai, do Filho e do Esp��rito Santo. Am��m. Ide em paz, e que o Senhor nos acompanhe.</div>
+ <h3>Bênção e Despedida</h3>
+ <div class="reading" id="rito-bencao">Que o Senhor nos abençoe e nos guarde, conceda paz ao nosso coração e nos envie a viver o Evangelho. Amém. Em nome do Pai, do Filho e do Espírito Santo. Amém. Ide em paz, e que o Senhor nos acompanhe.</div>
 </section>
 </main>
-<footer>Missa Virtual Completa �� Estrutura de ora����o e leitura em voz alta</footer>
+<footer>Missa Virtual Completa · Estrutura de oração e leitura em voz alta</footer>
 
 <!-- Ponteiro de Mouse Virtual -->
 <div id="virtualMousePointer" aria-hidden="true">
@@ -363,11 +362,11 @@ footer{text-align:center;color:var(--muted);padding:18px;font-size:13px}
   </svg>
 </div>
 
-<!-- Barra Flutuante Discreta: Altern��ncia Mouse Virtual / Foco e Rolagem -->
-<aside id="navFloatBar" aria-label="Navega����o de tela e ponteiro">
-  <button type="button" id="btnToggleMouseVirtual" class="btn-modo-mouse" onclick="alternarMouseVirtual()" title="Alternar entre Mouse Virtual e Foco nas Op����es (F2)">���� Mouse: ON</button>
-  <button type="button" id="btnRolarCima" class="btn-scroll" aria-label="Rolar tela para cima" title="Rolar para cima">���</button>
-  <button type="button" id="btnRolarBaixo" class="btn-scroll" aria-label="Rolar tela para baixo" title="Rolar para baixo">���</button>
+<!-- Barra Flutuante Discreta: Alternância Mouse Virtual / Foco e Rolagem -->
+<aside id="navFloatBar" aria-label="Navegação de tela e ponteiro">
+  <button type="button" id="btnToggleMouseVirtual" class="btn-modo-mouse" onclick="alternarMouseVirtual()" title="Alternar entre Mouse Virtual e Foco nas Opções (F2)">🖱 Mouse: ON</button>
+  <button type="button" id="btnRolarCima" class="btn-scroll" aria-label="Rolar tela para cima" title="Rolar para cima">▲</button>
+  <button type="button" id="btnRolarBaixo" class="btn-scroll" aria-label="Rolar tela para baixo" title="Rolar para baixo">▼</button>
 </aside>
 
 <script>
@@ -375,19 +374,19 @@ const CHAVE_CONFIG_CANTICOS = 'missa_virtual_pasta_canticos_v5';
 const CHAVE_APARENCIA = 'missa_virtual_aparencia_v1';
 
 const LETRAS_RESERVA_PADRAO = {
-  '01-acolhida.mp3': 'Reunidos aqui estamos para celebrar a f��, em nome do Pai, do Filho e do Esp��rito de amor.',
-  '02-penitencial.mp3': 'Senhor, que viestes salvar os cora����es arrependidos, tende piedade de n��s.',
-  '03-gloria.mp3': 'Gl��ria a Deus nas alturas e paz na terra aos seus amados; n��s vos louvamos e bendizemos.',
-  '04-coleta.mp3': 'Escuta, Senhor, a nossa ora����o e guia os nossos caminhos na tua vontade.',
+  '01-acolhida.mp3': 'Reunidos aqui estamos para celebrar a fé, em nome do Pai, do Filho e do Espírito de amor.',
+  '02-penitencial.mp3': 'Senhor, que viestes salvar os corações arrependidos, tende piedade de nós.',
+  '03-gloria.mp3': 'Glória a Deus nas alturas e paz na terra aos seus amados; nós vos louvamos e bendizemos.',
+  '04-coleta.mp3': 'Escuta, Senhor, a nossa oração e guia os nossos caminhos na tua vontade.',
   '05-palavra.mp3': 'Fala, Senhor, que o teu servo escuta; tens palavras de vida eterna.',
-  '06-salmo.mp3': 'O Senhor �� o meu pastor, nada me faltar��; em verdes pastagens ele me faz repousar.',
+  '06-salmo.mp3': 'O Senhor é o meu pastor, nada me faltará; em verdes pastagens ele me faz repousar.',
   '07-aclamacao.mp3': 'Aleluia, aleluia, a Palavra do Senhor vai ser proclamada; aleluia, aleluia.',
-  '08-meditacao.mp3': 'Guarda o meu cora����o no sil��ncio da tua presen��a, para que eu viva o que escutei.',
-  '09-oferendas.mp3': 'Bendito sejas, Senhor, pelo p��o e pelo vinho, frutos da terra e do nosso trabalho.',
-  '10-santo.mp3': 'Santo, santo, santo �� o Senhor, Deus do universo; o c��u e a terra proclamam a vossa gl��ria.',
-  '11-comunhao.mp3': 'Eis o p��o da vida que desceu do c��u; quem dele comer viver�� para sempre.',
-  '12-pos-comunhao.mp3': 'Gra��as dou a ti, Senhor, pelo alimento que fortalece a nossa caminhada.',
-  '13-despedida.mp3': 'Ide em paz e que o Senhor vos acompanhe; levai a paz e o amor a todos os irm��os.'
+  '08-meditacao.mp3': 'Guarda o meu coração no silêncio da tua presença, para que eu viva o que escutei.',
+  '09-oferendas.mp3': 'Bendito sejas, Senhor, pelo pão e pelo vinho, frutos da terra e do nosso trabalho.',
+  '10-santo.mp3': 'Santo, santo, santo é o Senhor, Deus do universo; o céu e a terra proclamam a vossa glória.',
+  '11-comunhao.mp3': 'Eis o pão da vida que desceu do céu; quem dele comer viverá para sempre.',
+  '12-pos-comunhao.mp3': 'Graças dou a ti, Senhor, pelo alimento que fortalece a nossa caminhada.',
+  '13-despedida.mp3': 'Ide em paz e que o Senhor vos acompanhe; levai a paz e o amor a todos os irmãos.'
 };
 
 const PADRAO_POR_EVENTO = {
@@ -420,21 +419,21 @@ const TEMAS_CORES = {
 const DICIONARIO_I18N = {
   'pt-BR': {
     titulo: 'Missa Virtual Completa',
-    subtitulo: 'Acompanhamento lit��rgico em ordem com leitura em voz alta',
+    subtitulo: 'Acompanhamento litúrgico em ordem com leitura em voz alta',
     label_idioma: 'Idioma:',
     label_tema_cor: 'Cor de fundo:',
     label_cor1: 'Fundo 1:',
     label_cor2: 'Fundo 2:',
-    btn_ler: '��� Ler Missa inteira',
-    btn_pausar: '��� Pausar / Continuar',
-    btn_parar_musica: '��� Parar m��sica e continuar missa',
-    btn_parar_tudo: '��� Parar tudo',
+    btn_ler: '▶ Ler Missa inteira',
+    btn_pausar: '⏸ Pausar / Continuar',
+    btn_parar_musica: '⏹ Parar música e continuar missa',
+    btn_parar_tudo: '■ Parar tudo',
     rito1: '1. Ritos Iniciais',
     rito2: '2. Liturgia da Palavra',
-    rito3: '3. Liturgia Eucar��stica',
+    rito3: '3. Liturgia Eucarística',
     rito4: '4. Ritos Finais',
-    acolhida: 'Reunimo-nos em nome do Pai, do Filho e do Esp��rito Santo. A gra��a e a paz de Deus estejam conosco. Preparemos o cora����o para escutar a Palavra e celebrar este momento de ora����o.',
-    bencao: 'Que o Senhor nos aben��oe e nos guarde, conceda paz ao nosso cora����o e nos envie a viver o Evangelho. Am��m. Em nome do Pai, do Filho e do Esp��rito Santo. Am��m. Ide em paz, e que o Senhor nos acompanhe.'
+    acolhida: 'Reunimo-nos em nome do Pai, do Filho e do Espírito Santo. A graça e a paz de Deus estejam conosco. Preparemos o coração para escutar a Palavra e celebrar este momento de oração.',
+    bencao: 'Que o Senhor nos abençoe e nos guarde, conceda paz ao nosso coração e nos envie a viver o Evangelho. Amém. Em nome do Pai, do Filho e do Espírito Santo. Amém. Ide em paz, e que o Senhor nos acompanhe.'
   },
   'en-US': {
     titulo: 'Complete Virtual Mass',
@@ -443,10 +442,10 @@ const DICIONARIO_I18N = {
     label_tema_cor: 'Background color:',
     label_cor1: 'Color 1:',
     label_cor2: 'Color 2:',
-    btn_ler: '��� Read Entire Mass',
-    btn_pausar: '��� Pause / Resume',
-    btn_parar_musica: '��� Stop music & continue Mass',
-    btn_parar_tudo: '��� Stop all',
+    btn_ler: '▶ Read Entire Mass',
+    btn_pausar: '⏸ Pause / Resume',
+    btn_parar_musica: '⏹ Stop music & continue Mass',
+    btn_parar_tudo: '■ Stop all',
     rito1: '1. Introductory Rites',
     rito2: '2. Liturgy of the Word',
     rito3: '3. Liturgy of the Eucharist',
@@ -456,21 +455,21 @@ const DICIONARIO_I18N = {
   },
   'es-ES': {
     titulo: 'Misa Virtual Completa',
-    subtitulo: 'Acompa��amiento lit��rgico en orden con lectura en voz alta',
+    subtitulo: 'Acompañamiento litúrgico en orden con lectura en voz alta',
     label_idioma: 'Idioma:',
     label_tema_cor: 'Color de fondo:',
     label_cor1: 'Fondo 1:',
     label_cor2: 'Fondo 2:',
-    btn_ler: '��� Leer Misa completa',
-    btn_pausar: '��� Pausar / Continuar',
-    btn_parar_musica: '��� Detener m��sica y continuar misa',
-    btn_parar_tudo: '��� Detener todo',
+    btn_ler: '▶ Leer Misa completa',
+    btn_pausar: '⏸ Pausar / Continuar',
+    btn_parar_musica: '⏹ Detener música y continuar misa',
+    btn_parar_tudo: '■ Detener todo',
     rito1: '1. Ritos Iniciales',
     rito2: '2. Liturgia de la Palabra',
-    rito3: '3. Liturgia Eucar��stica',
+    rito3: '3. Liturgia Eucarística',
     rito4: '4. Ritos Finales',
-    acolhida: 'Nos reunimos en el nombre del Padre, del Hijo y del Esp��ritu Santo. La gracia y la paz de Dios est��n con nosotros. Preparemos el coraz��n para escuchar la Palabra y celebrar este momento de oraci��n.',
-    bencao: 'Que el Se��or nos bendiga y nos guarde, conceda paz a nuestro coraz��n y nos env��e a vivir el Evangelio. Am��n. En el nombre del Padre, del Hijo y del Esp��ritu Santo. Am��n. Id en paz.'
+    acolhida: 'Nos reunimos en el nombre del Padre, del Hijo y del Espíritu Santo. La gracia y la paz de Dios estén con nosotros. Preparemos el corazón para escuchar la Palabra y celebrar este momento de oración.',
+    bencao: 'Que el Señor nos bendiga y nos guarde, conceda paz a nuestro corazón y nos envíe a vivir el Evangelio. Amén. En el nombre del Padre, del Hijo y del Espíritu Santo. Amén. Id en paz.'
   },
   'it-IT': {
     titulo: 'Messa Virtuale Completa',
@@ -479,10 +478,10 @@ const DICIONARIO_I18N = {
     label_tema_cor: 'Colore di sfondo:',
     label_cor1: 'Sfondo 1:',
     label_cor2: 'Sfondo 2:',
-    btn_ler: '��� Leggi tutta la Messa',
-    btn_pausar: '��� Pausa / Riprendi',
-    btn_parar_musica: '��� Ferma musica e continua Messa',
-    btn_parar_tudo: '��� Ferma tutto',
+    btn_ler: '▶ Leggi tutta la Messa',
+    btn_pausar: '⏸ Pausa / Riprendi',
+    btn_parar_musica: '⏹ Ferma musica e continua Messa',
+    btn_parar_tudo: '■ Ferma tutto',
     rito1: '1. Riti di Introduzione',
     rito2: '2. Liturgia della Parola',
     rito3: '3. Liturgia Eucaristica',
@@ -491,22 +490,22 @@ const DICIONARIO_I18N = {
     bencao: 'Il Signore ci benedica e ci custodisca, doni pace al nostro cuore e ci mandi a vivere il Vangelo. Amen. Nel nome del Padre, del Figlio e dello Spirito Santo. Amen. Andate in pace.'
   },
   'fr-FR': {
-    titulo: 'Messe Virtuelle Compl��te',
-    subtitulo: 'Accompagnement liturgique dans l���ordre avec lecture �� voix haute',
+    titulo: 'Messe Virtuelle Complète',
+    subtitulo: 'Accompagnement liturgique dans l’ordre avec lecture à voix haute',
     label_idioma: 'Langue :',
     label_tema_cor: 'Couleur de fond :',
     label_cor1: 'Fond 1 :',
     label_cor2: 'Fond 2 :',
-    btn_ler: '��� Lire toute la Messe',
-    btn_pausar: '��� Pause / Reprendre',
-    btn_parar_musica: '��� Arr��ter la musique et continuer',
-    btn_parar_tudo: '��� Tout arr��ter',
+    btn_ler: '▶ Lire toute la Messe',
+    btn_pausar: '⏸ Pause / Reprendre',
+    btn_parar_musica: '⏹ Arrêter la musique et continuer',
+    btn_parar_tudo: '■ Tout arrêter',
     rito1: '1. Rites initiaux',
     rito2: '2. Liturgie de la Parole',
     rito3: '3. Liturgie eucharistique',
     rito4: '4. Rites de conclusion',
-    acolhida: 'Nous nous r��unissons au nom du P��re, du Fils et du Saint-Esprit. Que la gr��ce et la paix de Dieu soient avec nous. Pr��parons nos c��urs �� ��couter la Parole et �� vivre ce temps de pri��re.',
-    bencao: 'Que le Seigneur nous b��nisse et nous garde, accorde la paix �� nos c��urs et nous envoie vivre l�����vangile. Amen. Au nom du P��re, du Fils et du Saint-Esprit. Amen. Allez dans la paix du Christ.'
+    acolhida: 'Nous nous réunissons au nom du Père, du Fils et du Saint-Esprit. Que la grâce et la paix de Dieu soient avec nous. Préparons nos cœurs à écouter la Parole et à vivre ce temps de prière.',
+    bencao: 'Que le Seigneur nous bénisse et nous garde, accorde la paix à nos cœurs et nous envoie vivre l’Évangile. Amen. Au nom du Père, du Fils et du Saint-Esprit. Amen. Allez dans la paix du Christ.'
   },
   'la': {
     titulo: 'Missa Virtualis Completa',
@@ -515,10 +514,10 @@ const DICIONARIO_I18N = {
     label_tema_cor: 'Color fundi:',
     label_cor1: 'Color I:',
     label_cor2: 'Color II:',
-    btn_ler: '��� Lege totam Missam',
-    btn_pausar: '��� Pausa / Perge',
-    btn_parar_musica: '��� Siste musicam et perge Missam',
-    btn_parar_tudo: '��� Siste omnia',
+    btn_ler: '▶ Lege totam Missam',
+    btn_pausar: '⏸ Pausa / Perge',
+    btn_parar_musica: '⏹ Siste musicam et perge Missam',
+    btn_parar_tudo: '■ Siste omnia',
     rito1: '1. Ritus Initiales',
     rito2: '2. Liturgia Verbi',
     rito3: '3. Liturgia Eucharistica',
@@ -683,7 +682,7 @@ function ehArquivoAudio(nomeArquivo) {
 
 function obterReservaArquivo(nomeArquivo) {
   const chave = String(nomeArquivo || '').toLowerCase();
-  return LETRAS_RESERVA_PADRAO[chave] || 'Senhor, acolhei o nosso canto de louvor e ora����o.';
+  return LETRAS_RESERVA_PADRAO[chave] || 'Senhor, acolhei o nosso canto de louvor e oração.';
 }
 
 async function lerConteudoArquivoPasta(nomeArquivo) {
@@ -774,7 +773,7 @@ async function atualizarOpcoesDaPasta() {
       vistos.add(item.nomeBase);
       lista.push({
         arquivo: item.nomeBase,
-        titulo: `${item.isAudio ? '��� ' : '���� '}${formatarTituloArquivo(item.nomeBase)} (${item.nomeBase})`,
+        titulo: `${item.isAudio ? '♪ ' : '📄 '}${formatarTituloArquivo(item.nomeBase)} (${item.nomeBase})`,
         texto: item.isAudio ? `MP3: ${item.nomeBase}` : (item.texto || ''),
         audioUrl: item.isAudio ? item.url : ''
       });
@@ -805,7 +804,7 @@ async function atualizarOpcoesDaPasta() {
       vistos.add(cfg.arquivo);
       lista.push({
         arquivo: cfg.arquivo,
-        titulo: `${ehArquivoAudio(cfg.arquivo) ? '��� ' : ''}${formatarTituloArquivo(cfg.arquivo)} (${cfg.arquivo})`,
+        titulo: `${ehArquivoAudio(cfg.arquivo) ? '♪ ' : ''}${formatarTituloArquivo(cfg.arquivo)} (${cfg.arquivo})`,
         texto: '',
         audioUrl: ''
       });
@@ -838,7 +837,7 @@ function vincularPlayersAudioNativos() {
       eventoHinoAtivoId = player.closest('.cantico-box')?.getAttribute('data-cantico-evento') || null;
       atualizarControlesHino();
       document.getElementById('avatar').classList.add('talking');
-      document.getElementById('statusLeitura').textContent = 'Tocando m��sica (leitura em espera at�� o t��rmino)...';
+      document.getElementById('statusLeitura').textContent = 'Tocando música (leitura em espera até o término)...';
     });
 
     const aoEncerrarPlayer = () => {
@@ -849,7 +848,7 @@ function vincularPlayersAudioNativos() {
         canalAtivo = 'nenhum';
         eventoHinoAtivoId = null;
         atualizarControlesHino();
-        continuarMissaAposMusica('M��sica conclu��da. Continuando a leitura da missa...');
+        continuarMissaAposMusica('Música concluída. Continuando a leitura da missa...');
       }
     };
 
@@ -888,7 +887,7 @@ async function renderizarCaixasCanticos() {
       `;
     } else {
       const notaFonte = info.fonte === 'reserva'
-        ? `\n(Letra lit��rgica de apoio para "${arqAtual}" at�� carregamento de ��udio/arquivo na pasta)`
+        ? `\n(Letra litúrgica de apoio para "${arqAtual}" até carregamento de áudio/arquivo na pasta)`
         : '';
       conteudoCorpo = `<div class="cantico-letra">${info.texto}${notaFonte}</div>`;
     }
@@ -898,10 +897,10 @@ async function renderizarCaixasCanticos() {
       <div class="cantico-header">
         <label class="cantico-toggle">
           <input type="checkbox" checked onchange="alternarCanticoEvento('${eventoId}', this.checked)">
-          <span><strong>C��ntico da celebra����o (integrante do rito)</strong></span>
+          <span><strong>Cântico da celebração (integrante do rito)</strong></span>
         </label>
         <div class="controls" style="margin-top:0">
-          <select aria-label="M��sica ou c��ntico para ${eventoId}" onchange="trocarArquivoCantico('${eventoId}', this.value)">
+          <select aria-label="Música ou cântico para ${eventoId}" onchange="trocarArquivoCantico('${eventoId}', this.value)">
             ${opcoesCanticos.map(op => `<option value="${op.arquivo}" ${op.arquivo === arqAtual ? 'selected' : ''}>${op.titulo}</option>`).join('')}
           </select>
         </div>
@@ -969,7 +968,7 @@ async function carregarPastaLocalArquivos(fileList) {
     salvarEstadoCanticos();
   }
 
-  atualizarInfoPasta(`Pasta local carregada (${arquivosLocaisPasta.size} arquivo(s), sendo ${mp3Encontrados.length} de ��udio em "${nomePastaRaiz || 'sele����o'}").`);
+  atualizarInfoPasta(`Pasta local carregada (${arquivosLocaisPasta.size} arquivo(s), sendo ${mp3Encontrados.length} de áudio em "${nomePastaRaiz || 'seleção'}").`);
   await atualizarOpcoesDaPasta();
 }
 
@@ -986,22 +985,22 @@ function trocarArquivoCantico(eventoId, arquivo) {
 }
 
 const ORDEM_RITOS = [
-  { id: 'rito-acolhida', titulo: 'Ritos Iniciais ��� Acolhida' },
-  { id: 'rito-penitencial', titulo: 'Ritos Iniciais ��� Ato Penitencial' },
-  { id: 'rito-gloria', titulo: 'Ritos Iniciais ��� Gl��ria' },
-  { id: 'rito-coleta', titulo: 'Ritos Iniciais ��� Ora����o do Dia' },
-  { id: 'rito-leitura1', titulo: 'Liturgia da Palavra ��� Primeira Leitura' },
-  { id: 'rito-salmo', titulo: 'Liturgia da Palavra ��� Salmo Responsorial' },
-  { id: 'rito-leitura2', titulo: 'Liturgia da Palavra ��� Segunda Leitura' },
-  { id: 'rito-aclamacao', titulo: 'Liturgia da Palavra ��� Aclama����o ao Evangelho' },
-  { id: 'rito-evangelho', titulo: 'Liturgia da Palavra ��� Evangelho' },
-  { id: 'rito-homilia', titulo: 'Liturgia da Palavra ��� Homilia / Reflex��o' },
-  { id: 'comentario-longo', titulo: 'Liturgia da Palavra ��� Coment��rio do Evangelho' },
-  { id: 'rito-oferendas', titulo: 'Liturgia Eucar��stica ��� Oferendas' },
-  { id: 'rito-eucaristica', titulo: 'Liturgia Eucar��stica ��� Ora����o Eucar��stica' },
-  { id: 'rito-comunhao', titulo: 'Liturgia Eucar��stica ��� Comunh��o' },
-  { id: 'rito-pos-comunhao', titulo: 'Ritos Finais ��� P��s-Comunh��o' },
-  { id: 'rito-bencao', titulo: 'Ritos Finais ��� B��n����o e Despedida' }
+  { id: 'rito-acolhida', titulo: 'Ritos Iniciais — Acolhida' },
+  { id: 'rito-penitencial', titulo: 'Ritos Iniciais — Ato Penitencial' },
+  { id: 'rito-gloria', titulo: 'Ritos Iniciais — Glória' },
+  { id: 'rito-coleta', titulo: 'Ritos Iniciais — Oração do Dia' },
+  { id: 'rito-leitura1', titulo: 'Liturgia da Palavra — Primeira Leitura' },
+  { id: 'rito-salmo', titulo: 'Liturgia da Palavra — Salmo Responsorial' },
+  { id: 'rito-leitura2', titulo: 'Liturgia da Palavra — Segunda Leitura' },
+  { id: 'rito-aclamacao', titulo: 'Liturgia da Palavra — Aclamação ao Evangelho' },
+  { id: 'rito-evangelho', titulo: 'Liturgia da Palavra — Evangelho' },
+  { id: 'rito-homilia', titulo: 'Liturgia da Palavra — Homilia / Reflexão' },
+  { id: 'comentario-longo', titulo: 'Liturgia da Palavra — Comentário do Evangelho' },
+  { id: 'rito-oferendas', titulo: 'Liturgia Eucarística — Oferendas' },
+  { id: 'rito-eucaristica', titulo: 'Liturgia Eucarística — Oração Eucarística' },
+  { id: 'rito-comunhao', titulo: 'Liturgia Eucarística — Comunhão' },
+  { id: 'rito-pos-comunhao', titulo: 'Ritos Finais — Pós-Comunhão' },
+  { id: 'rito-bencao', titulo: 'Ritos Finais — Bênção e Despedida' }
 ];
 
 let vozesDisponiveis = [];
@@ -1036,7 +1035,7 @@ function carregarVozes() {
   const langAtual = (configAparencia.idioma || 'pt-BR').split('-')[0].toLowerCase();
   const langVozes = lista.filter(v => (v.lang || '').toLowerCase().startsWith(langAtual));
   const base = langVozes.length ? [...langVozes, ...lista.filter(v => !langVozes.includes(v))] : [...lista];
-  const padraoMasculino = / (male|mascul|antonio|ant[o��]nio|daniel|david|ricardo|lucas|jo[a��]o|felipe|bruno|paulo|carlos|miguel|jorge|pedro|tiago|thiago|marcos|guilherme|henrique|rafael|andrew|alex|guy|james|fred) /i;
+  const padraoMasculino = / (male|mascul|antonio|ant[oô]nio|daniel|david|ricardo|lucas|jo[aã]o|felipe|bruno|paulo|carlos|miguel|jorge|pedro|tiago|thiago|marcos|guilherme|henrique|rafael|andrew|alex|guy|james|fred) /i;
   const masculinasProvaveis = base.filter(v => padraoMasculino.test(v.name || ''));
   const ordenadas = [...masculinasProvaveis, ...base.filter(v => !masculinasProvaveis.includes(v))];
 
@@ -1117,7 +1116,7 @@ async function montarFilaMissa(aPartirDeEventoId = null) {
       if (info.audioUrl) {
         fila.push({
           tipo: 'hino',
-          titulo: `M��sica (${cfg.arquivo}) antes de ${item.titulo}`,
+          titulo: `Música (${cfg.arquivo}) antes de ${item.titulo}`,
           audioUrl: info.audioUrl,
           texto: '',
           textoFallback: obterReservaArquivo(cfg.arquivo),
@@ -1127,7 +1126,7 @@ async function montarFilaMissa(aPartirDeEventoId = null) {
         for (const tc of quebrarEmTrechos(info.texto)) {
           fila.push({
             tipo: 'hino',
-            titulo: `C��ntico (${cfg.arquivo}) antes de ${item.titulo}`,
+            titulo: `Cântico (${cfg.arquivo}) antes de ${item.titulo}`,
             texto: tc,
             alvoId: item.id
           });
@@ -1218,7 +1217,7 @@ async function continuarMissaAposMusica(mensagemStatus = 'Continuando a leitura 
   eventoHinoAtivoId = null;
   atualizarControlesHino();
   document.getElementById('avatar').classList.remove('talking');
-  document.getElementById('statusLeitura').textContent = 'M��sica encerrada.';
+  document.getElementById('statusLeitura').textContent = 'Música encerrada.';
 }
 
 function reproduzirPassoHino(passo, token, aoConcluirUmaVez) {
@@ -1264,7 +1263,7 @@ function reproduzirPassoHino(passo, token, aoConcluirUmaVez) {
       canalAtivo = 'musica';
       atualizarControlesHino();
       document.getElementById('avatar').classList.add('talking');
-      document.getElementById('statusLeitura').textContent = `Tocando m��sica (leitura em espera): ${passo.titulo}`;
+      document.getElementById('statusLeitura').textContent = `Tocando música (leitura em espera): ${passo.titulo}`;
     };
     audio.onended = finalizarSemRepetir;
     audio.onerror = () => {
@@ -1314,7 +1313,7 @@ function reproduzirPassoHino(passo, token, aoConcluirUmaVez) {
   utter.onstart = () => {
     if (concluido || token !== tokenExecucaoAtual) return;
     document.getElementById('avatar').classList.add('talking');
-    document.getElementById('statusLeitura').textContent = `C��ntico em execu����o (leitura em espera): ${passo.titulo}`;
+    document.getElementById('statusLeitura').textContent = `Cântico em execução (leitura em espera): ${passo.titulo}`;
   };
   utter.onend = finalizarSemRepetir;
   utter.onerror = finalizarSemRepetir;
@@ -1325,7 +1324,7 @@ async function pararMusicaEContinuarMissa() {
   tokenExecucaoAtual += 1;
   pararFalaSemPerderRetomada();
   pararMusicaSemPerderRetomada();
-  await continuarMissaAposMusica('M��sica interrompida. Continuando a leitura da missa...');
+  await continuarMissaAposMusica('Música interrompida. Continuando a leitura da missa...');
 }
 
 function falarProximoBloco(token = tokenExecucaoAtual) {
@@ -1334,7 +1333,7 @@ function falarProximoBloco(token = tokenExecucaoAtual) {
 
   if (indiceMissa >= filaMissa.length) {
     if (contextoRetomadaMissa) {
-      continuarMissaAposMusica('M��sica conclu��da. Continuando a leitura da missa...');
+      continuarMissaAposMusica('Música concluída. Continuando a leitura da missa...');
       return;
     }
 
@@ -1343,7 +1342,7 @@ function falarProximoBloco(token = tokenExecucaoAtual) {
     eventoHinoAtivoId = null;
     atualizarControlesHino();
     document.getElementById('avatar').classList.remove('talking');
-    document.getElementById('statusLeitura').textContent = 'Leitura completa da celebra����o conclu��da.';
+    document.getElementById('statusLeitura').textContent = 'Leitura completa da celebração concluída.';
     return;
   }
 
@@ -1410,7 +1409,7 @@ async function lerMissaCompleta() {
   indiceMissa = 0;
   missaEmAndamento = filaMissa.length > 0;
   if (!missaEmAndamento) {
-    document.getElementById('statusLeitura').textContent = 'N��o h�� textos para leitura.';
+    document.getElementById('statusLeitura').textContent = 'Não há textos para leitura.';
     return;
   }
   falarProximoBloco(token);
@@ -1425,7 +1424,7 @@ function pausarRetomar() {
       try { speechSynthesis.pause(); } catch (_) {}
     }
     document.getElementById('avatar').classList.remove('talking');
-    document.getElementById('statusLeitura').textContent = canalAtivo === 'musica' ? 'M��sica pausada.' : 'Leitura pausada.';
+    document.getElementById('statusLeitura').textContent = canalAtivo === 'musica' ? 'Música pausada.' : 'Leitura pausada.';
   } else {
     pausadoManual = false;
     document.getElementById('avatar').classList.add('talking');
@@ -1450,7 +1449,7 @@ function pararFala() {
   canalAtivo = 'nenhum';
   atualizarControlesHino();
   document.getElementById('avatar').classList.remove('talking');
-  document.getElementById('statusLeitura').textContent = 'Execu����o interrompida.';
+  document.getElementById('statusLeitura').textContent = 'Execução interrompida.';
 }
 
 document.getElementById('caminhoPastaCanticos').value = estadoCanticos.pasta;
@@ -1501,7 +1500,7 @@ function salvarEndpointReflexaoIA(valor) {
   if (el) {
     el.textContent = limpo
       ? `Endpoint configurado: ${limpo}`
-      : 'Nenhum endpoint externo configurado. Usando reflex��o contextual local de apoio.';
+      : 'Nenhum endpoint externo configurado. Usando reflexão contextual local de apoio.';
   }
 }
 
@@ -1532,16 +1531,16 @@ function cortarNoFimDaFrase(texto, limite = 750) {
 function montarComentarioEvangelhoFallback() {
   const referencia = document.getElementById('ref-evangelho').textContent.trim();
   const evangelho = document.getElementById('rito-evangelho').innerText.trim();
-  const textoValido = evangelho && !/selecione|n��o foi poss��vel|sem conex��o/i.test(evangelho);
+  const textoValido = evangelho && !/selecione|não foi possível|sem conexão/i.test(evangelho);
   const aberturaEvangelho = textoValido
     ? cortarNoFimDaFrase(evangelho, 720)
-    : 'A Palavra de Jesus nos convida a confiar em Deus, amar o pr��ximo e transformar a f�� em atitudes concretas.';
+    : 'A Palavra de Jesus nos convida a confiar em Deus, amar o próximo e transformar a fé em atitudes concretas.';
 
   const blocos = [
-    `Irm��os e irm��s, meditemos hoje o Evangelho segundo ${referencia || 'a liturgia do dia'}. Escutemos novamente o n��cleo desta passagem: "${aberturaEvangelho}"`,
-    `Esta p��gina do Evangelho n��o foi escrita apenas para informar, mas para nos interpelar hoje. Observemos os gestos, as palavras e as rea����es presentes nesta cena b��blica e perguntemos com sinceridade: onde nos reconhecemos neste texto?`,
-    `A f�� crist�� ganha autenticidade quando sai do campo das inten����es e orienta nossas decis��es concretas: na paci��ncia dentro de casa, na justi��a no trabalho, na escuta de quem sofre e na disposi����o de perdoar e recome��ar.`,
-    `Senhor Jesus, ilumina nossa mente e nosso cora����o com a for��a do teu Evangelho (${referencia || 'desta celebra����o'}), para que a Palavra escutada hoje se transforme em caridade, humildade e esperan��a em nossa vida. Am��m.`
+    `Irmãos e irmãs, meditemos hoje o Evangelho segundo ${referencia || 'a liturgia do dia'}. Escutemos novamente o núcleo desta passagem: "${aberturaEvangelho}"`,
+    `Esta página do Evangelho não foi escrita apenas para informar, mas para nos interpelar hoje. Observemos os gestos, as palavras e as reações presentes nesta cena bíblica e perguntemos com sinceridade: onde nos reconhecemos neste texto?`,
+    `A fé cristã ganha autenticidade quando sai do campo das intenções e orienta nossas decisões concretas: na paciência dentro de casa, na justiça no trabalho, na escuta de quem sofre e na disposição de perdoar e recomeçar.`,
+    `Senhor Jesus, ilumina nossa mente e nosso coração com a força do teu Evangelho (${referencia || 'desta celebração'}), para que a Palavra escutada hoje se transforme em caridade, humildade e esperança em nossa vida. Amém.`
   ];
   return blocos.join('\n\n');
 }
@@ -1555,7 +1554,7 @@ async function obterReflexaoEvangelho(forcarNova = false) {
   const boxEl = document.getElementById('comentario-longo');
   const idiomaAtivo = (typeof configAparencia !== 'undefined' && configAparencia.idioma) || 'pt-BR';
 
-  const textoValido = evangelho && !/selecione|n��o foi poss��vel|sem conex��o/i.test(evangelho);
+  const textoValido = evangelho && !/selecione|não foi possível|sem conexão/i.test(evangelho);
   if (!textoValido) {
     const fallback = montarComentarioEvangelhoFallback();
     boxEl.textContent = fallback;
@@ -1570,7 +1569,7 @@ async function obterReflexaoEvangelho(forcarNova = false) {
     const cache = lerCacheReflexaoIA()[chaveCache];
     if (cache && cache.reflexao) {
       boxEl.textContent = cache.reflexao;
-      if (statusEl) statusEl.textContent = 'Reflex��o contextual carregada do cache desta data.';
+      if (statusEl) statusEl.textContent = 'Reflexão contextual carregada do cache desta data.';
       return cache.reflexao;
     }
   }
@@ -1578,12 +1577,12 @@ async function obterReflexaoEvangelho(forcarNova = false) {
   if (!endpoint) {
     const fallback = montarComentarioEvangelhoFallback();
     boxEl.textContent = fallback;
-    if (statusEl) statusEl.textContent = 'Sem endpoint de IA configurado; exibindo reflex��o contextual de apoio.';
+    if (statusEl) statusEl.textContent = 'Sem endpoint de IA configurado; exibindo reflexão contextual de apoio.';
     return fallback;
   }
 
-  if (statusEl) statusEl.textContent = 'Gerando reflex��o contextualizada com a IA...';
-  boxEl.textContent = 'Preparando reflex��o do Evangelho do dia...';
+  if (statusEl) statusEl.textContent = 'Gerando reflexão contextualizada com a IA...';
+  boxEl.textContent = 'Preparando reflexão do Evangelho do dia...';
 
   try {
     const resp = await fetch(endpoint, {
@@ -1611,13 +1610,13 @@ async function obterReflexaoEvangelho(forcarNova = false) {
 
     salvarCacheReflexaoIA(chaveCache, textoGerado);
     boxEl.textContent = textoGerado;
-    if (statusEl) statusEl.textContent = 'Reflex��o gerada pela IA para o Evangelho desta data.';
+    if (statusEl) statusEl.textContent = 'Reflexão gerada pela IA para o Evangelho desta data.';
     return textoGerado;
   } catch (erro) {
     const fallback = montarComentarioEvangelhoFallback();
     boxEl.textContent = fallback;
     if (statusEl) {
-      statusEl.textContent = `N��o foi poss��vel obter resposta do endpoint de IA (${erro.message}). Usando reflex��o de apoio.`;
+      statusEl.textContent = `Não foi possível obter resposta do endpoint de IA (${erro.message}). Usando reflexão de apoio.`;
     }
     return fallback;
   }
@@ -1631,7 +1630,7 @@ window.regenerarReflexaoIA = async function (forcarNova = true) {
 
 async function ouvirComentarioLongo() {
   if (!temFala()) {
-    document.getElementById('statusLeitura').textContent = 'S��ntese de voz n��o dispon��vel neste navegador.';
+    document.getElementById('statusLeitura').textContent = 'Síntese de voz não disponível neste navegador.';
     return;
   }
   const texto = await obterReflexaoEvangelho(false);
@@ -1641,7 +1640,7 @@ async function ouvirComentarioLongo() {
   pausadoManual = false;
   filaMissa = quebrarEmTrechos(texto, 220).map(bloco => ({
     tipo: 'missa',
-    titulo: 'Coment��rio do Evangelho ��� reflex��o',
+    titulo: 'Comentário do Evangelho — reflexão',
     texto: bloco,
     alvoId: 'comentario-longo'
   }));
@@ -1732,8 +1731,8 @@ async function ouvirComentarioLongo() {
 
     await obterReflexaoEvangelho(false);
 
-    const tituloCeleb = dados.titulo ? ` �� ${dados.titulo}` : '';
-    const corLit = dados.cor ? ` �� Cor: ${dados.cor}` : '';
+    const tituloCeleb = dados.titulo ? ` · ${dados.titulo}` : '';
+    const corLit = dados.cor ? ` · Cor: ${dados.cor}` : '';
     elInfo.textContent = `${origemMsg}${tituloCeleb}${corLit}`;
   }
 
@@ -1748,10 +1747,10 @@ async function ouvirComentarioLongo() {
     const ev = json.evangelho || json.gospel || leituras.evangelho || {};
 
     const limparTextoLeitura = (valor) => String(valor || '')
-      .replace(/[���������������������������]/g, '')
-      .replace(/(?<=[A-Za-z��-��])[0-9]+/g, '')
-      .replace(/[0-9]+(?=[A-Za-z��-��])/g, '')
-      .replace(/(^|\n)([\t ]*)[0-9]{1,3}[.)]?[\t ]*(?=[A-Za-z��-��])/g, '$1$2')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')
+      .replace(/(?<=[A-Za-zÀ-ÿ])[0-9]+/g, '')
+      .replace(/[0-9]+(?=[A-Za-zÀ-ÿ])/g, '')
+      .replace(/(^|\n)([\t ]*)[0-9]{1,3}[.)]?[\t ]*(?=[A-Za-zÀ-ÿ])/g, '$1$2')
       .replace(/[ \t]{2,}/g, ' ')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
@@ -1797,8 +1796,8 @@ async function ouvirComentarioLongo() {
       primeiraLeituraTexto: texto1,
       salmoRef: extrairRef(sl, 'Salmo Responsorial'),
       salmoTexto: textoSalmo,
-      segundaLeituraRef: texto2 ? extrairRef(p2, 'Segunda Leitura') : 'N��o prevista nesta celebra����o',
-      segundaLeituraTexto: texto2 || 'N��o h�� segunda leitura nesta celebra����o.',
+      segundaLeituraRef: texto2 ? extrairRef(p2, 'Segunda Leitura') : 'Não prevista nesta celebração',
+      segundaLeituraTexto: texto2 || 'Não há segunda leitura nesta celebração.',
       evangelhoRef: extrairRef(ev, 'Evangelho'),
       evangelhoTexto: textoEv,
       oferendas: extrairTexto(oracoes.oferendas || json.oferendas),
@@ -1846,10 +1845,10 @@ async function ouvirComentarioLongo() {
       await aplicarDadosLiturgicos(dadosRede, 'Liturgia atualizada online');
     } else if (!entradaCache || !entradaCache.dados) {
       await obterReflexaoEvangelho(false);
-      elInfo.textContent = 'N��o foi poss��vel obter as leituras online. Verifique a conex��o e tente Atualizar agora.';
+      elInfo.textContent = 'Não foi possível obter as leituras online. Verifique a conexão e tente Atualizar agora.';
     } else {
       await obterReflexaoEvangelho(false);
-      elInfo.textContent = 'Sem conex��o com a API agora; mantendo vers��o salva localmente.';
+      elInfo.textContent = 'Sem conexão com a API agora; mantendo versão salva localmente.';
     }
   };
 
@@ -1864,7 +1863,7 @@ async function ouvirComentarioLongo() {
 })();
 </script>
 
-<!-- Controle de Mouse Virtual, Navega����o por Foco (D-Pad Android TV) e Bot��es Discretos de Rolagem -->
+<!-- Controle de Mouse Virtual, Navegação por Foco (D-Pad Android TV) e Botões Discretos de Rolagem -->
 <script>
 (function () {
   const CHAVE_MODO_MOUSE = 'missa_virtual_mouse_virtual_ativo_v1';
@@ -2034,7 +2033,7 @@ async function ouvirComentarioLongo() {
       document.body.classList.remove('focus-mode-ativo');
       if (ponteiroEl) ponteiroEl.classList.remove('oculto');
       if (btnToggleEl) {
-        btnToggleEl.textContent = '���� Mouse: ON';
+        btnToggleEl.textContent = '🖱 Mouse: ON';
         btnToggleEl.classList.remove('modo-foco');
       }
       atualizarVisualPonteiro();
@@ -2042,7 +2041,7 @@ async function ouvirComentarioLongo() {
       document.body.classList.add('focus-mode-ativo');
       if (ponteiroEl) ponteiroEl.classList.add('oculto');
       if (btnToggleEl) {
-        btnToggleEl.textContent = '���� Foco: ON';
+        btnToggleEl.textContent = '🎯 Foco: ON';
         btnToggleEl.classList.add('modo-foco');
       }
       focarPrimeiraOpcaoVisivel();
